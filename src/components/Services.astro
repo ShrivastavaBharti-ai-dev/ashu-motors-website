@@ -1,8 +1,206 @@
 ---
-/** OWNER: A4. Stub created by lead; replace with the real section. Keep the id and heading semantics. */
+/**
+ * OWNER: A4. Services and price menu.
+ * The heading and lead are static; the vehicle selector and the six service cards are the
+ * PriceMenu island (client:visible), which renders its full HTML on the server.
+ * Island markup is styled here, scoped under #services.
+ */
+import PriceMenu from './PriceMenu';
+import { business } from '../data/business';
 ---
-<section class="section" id="services" aria-labelledby="services-title">
-  <div class="wrap section-head">
+<section class="section services" id="services" aria-labelledby="services-title">
+  <div class="wrap">
     <h2 id="services-title" class="display chrome">Clean, serviced, sorted.</h2>
+    <PriceMenu client:visible>
+      <p class="lead">Washes from ₹{business.priceFrom}. Pick your vehicle to see what we do for it, then book any service on WhatsApp.</p>
+    </PriceMenu>
   </div>
 </section>
+
+<style is:global>
+  /* ---------- layout: heading across, then lead left + selector right, then cards ----------
+     (.pm must keep a real box: client:visible observes it) */
+  #services h2 { max-width: none; }
+  #services .pm {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
+    column-gap: var(--sp-7);
+  }
+  #services .pm-intro { grid-column: 1; }
+  #services .pm-intro .lead { max-width: 40ch; }
+  #services .pm-seg { grid-column: 2; }
+  #services .pm-list { grid-column: 1 / -1; margin-top: clamp(28px, 4vw, 48px); }
+
+  /* ---------- vehicle selector: native radios as a segmented control ---------- */
+  #services .pm-seg { border: 0; min-width: 0; }
+  #services .pm-legend { padding: 0; margin-bottom: var(--sp-2); font-size: var(--step--1); font-weight: 600; color: var(--muted); }
+  #services .pm-seg-track {
+    --i: 0;
+    position: relative;
+    display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+    padding: 4px;
+    border-radius: var(--r-pill);
+    background: var(--bg-2);
+    box-shadow: inset 0 0 0 1px var(--line);
+  }
+  #services .pm-seg-thumb { display: none; }
+  #services .pm-opt { position: relative; display: block; cursor: pointer; }
+  #services .pm-opt input {
+    position: absolute; inset: 0; width: 100%; height: 100%;
+    margin: 0; opacity: 0; cursor: pointer; appearance: none;
+  }
+  #services .pm-opt-face {
+    position: relative; z-index: 1;
+    display: flex; align-items: center; justify-content: center; gap: var(--sp-2);
+    min-height: 48px; padding: 0 16px;
+    border-radius: var(--r-pill);
+    color: var(--muted);
+    font-weight: 650; font-stretch: 105%; white-space: nowrap;
+    transition: color var(--dur-2) ease;
+  }
+  #services .pm-opt:hover .pm-opt-face { color: var(--text); }
+  #services .pm-opt input:checked + .pm-opt-face { color: var(--bg); background: var(--text); }
+  #services .pm-opt input:focus-visible + .pm-opt-face { outline: 3px solid var(--focus); outline-offset: 2px; }
+  #services .pm-opt-ico { width: 30px; height: 19px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linejoin: round; }
+
+  /* Sliding thumb where :has() is supported; otherwise the checked face fills itself (above). */
+  @supports selector(:has(a)) {
+    #services .pm-seg-thumb {
+      display: block; position: absolute; top: 4px; bottom: 4px; left: 4px;
+      width: calc((100% - 8px) / 4);
+      border-radius: var(--r-pill);
+      background: var(--text);
+      transform: translateX(calc(var(--i) * 100%));
+      transition: transform var(--dur-3) var(--ease-out), background-color var(--dur-2) ease;
+    }
+    #services .pm-opt input:checked + .pm-opt-face { background: transparent; }
+    #services .pm-seg-track:has(input[value='sedan']:checked) { --i: 1; }
+    #services .pm-seg-track:has(input[value='suv']:checked) { --i: 2; }
+    #services .pm-seg-track:has(input[value='bike']:checked) { --i: 3; }
+  }
+
+  /* ---------- cards: treatment varies by what the service is ---------- */
+  #services .pm-list {
+    list-style: none;
+    display: grid; grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: clamp(12px, 1.4vw, 20px);
+  }
+  #services .pm-item { min-width: 0; }
+  #services .pm-item--wash { grid-column: span 2; }
+  #services .pm-item--workshop { grid-column: span 3; }
+  #services .pm-item--fleet { grid-column: 1 / -1; }
+
+  /* Washes: glossy paint panels (the glare reads strongest here). */
+  #services .pm-item--wash { --pm-bg: var(--surface); --pm-line: transparent; }
+  /* Workshop: bare outlined tiles. */
+  #services .pm-item--workshop { --pm-bg: transparent; --pm-line: var(--line); }
+  /* Fleet: a long plan strip. */
+  #services .pm-item--fleet { --pm-bg: var(--bg-2); --pm-line: var(--line); }
+
+  #services { --pm-glare: var(--text); }
+  /* Light theme: white-on-white glare is invisible, so the clearcoat shows as a cool steel reflection. */
+  :root[data-theme='light'] #services { --pm-glare: color-mix(in srgb, var(--muted) 40%, var(--line)); }
+  :root[data-theme='light'] #services .glare-hover__glare { mix-blend-mode: multiply; }
+  :root[data-theme='light'] #services .pm-item--wash:not([data-off]) .glare-hover { box-shadow: var(--shadow-lift); }
+
+  #services .glare-hover { display: grid; place-items: stretch; transition: background-color var(--dur-2) ease, border-color var(--dur-2) ease, opacity var(--dur-2) ease; }
+  @media (hover: none) { #services .glare-hover__glare { display: none; } }
+
+  #services .pm-card {
+    display: grid; gap: var(--sp-4);
+    grid-template-rows: auto 1fr auto;
+    height: 100%;
+    padding: clamp(20px, 2.2vw, 28px);
+  }
+  #services .pm-ico {
+    display: grid; place-items: center;
+    width: 56px; height: 56px;
+    border-radius: var(--r-chip);
+    background: var(--bg-2);
+    color: var(--text);
+    transition: opacity var(--dur-2) ease;
+  }
+  #services .pm-ico svg { width: 32px; height: 32px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  #services .pm-name { font: 700 var(--step-1)/1.2 var(--ff-body); font-stretch: 112%; letter-spacing: -0.01em; transition: color var(--dur-2) ease; }
+  #services .pm-blurb { margin-top: 6px; color: var(--muted); }
+  #services .pm-foot {
+    display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: var(--sp-3);
+    min-height: 44px;
+  }
+  #services .pm-price { font-weight: 700; }
+  #services .pm-price[data-ask] { font-weight: 550; color: var(--muted); }
+  #services .pm-book { min-height: 44px; padding: 0 16px; font-size: 0.9375rem; }
+  #services .pm-book svg { width: 18px; height: 18px; }
+  #services .pm-only {
+    display: inline-flex; align-items: center; min-height: 32px; padding: 4px 12px;
+    border-radius: var(--r-pill);
+    box-shadow: inset 0 0 0 1px var(--line);
+    font-size: var(--step--1); font-weight: 650; color: var(--muted);
+  }
+
+  /* wash panel: icon, then name + blurb, then price and booking under a hairline */
+  #services .pm-item--wash .pm-card { min-height: 296px; }
+  #services .pm-item--wash .pm-foot { padding-top: var(--sp-4); border-top: 1px solid var(--line); }
+  #services .pm-item--wash .pm-ico { background: var(--bg); }
+  :root[data-theme='light'] #services .pm-item--wash .pm-ico { background: var(--bg-2); }
+
+  /* workshop tile: icon beside the text */
+  #services .pm-item--workshop .pm-card {
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-rows: 1fr auto;
+    column-gap: var(--sp-5);
+  }
+  #services .pm-item--workshop .pm-ico { background: transparent; box-shadow: inset 0 0 0 1px var(--line); border-radius: var(--r-tile); }
+  #services .pm-item--workshop .pm-foot { grid-column: 2; }
+
+  /* fleet strip: everything on one line */
+  #services .pm-item--fleet .pm-card {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-rows: auto;
+    align-items: center;
+    column-gap: var(--sp-5);
+    padding-block: clamp(16px, 1.8vw, 22px);
+  }
+  #services .pm-item--fleet .pm-ico { background: transparent; width: 48px; height: 48px; }
+  #services .pm-item--fleet .pm-foot { justify-content: flex-end; }
+
+  /* not for the chosen vehicle: dimmed, outline dashed, says who it is for */
+  #services .pm-item[data-off] { --pm-bg: transparent; --pm-line: var(--line); }
+  #services .pm-item[data-off] .glare-hover { border-style: dashed; box-shadow: none; }
+  #services .pm-item[data-off] .pm-ico { opacity: 0.4; }
+  #services .pm-item[data-off] .pm-name { color: var(--muted); }
+  #services .pm-item[data-off] .pm-foot { min-height: 0; padding-top: 0; border-top: 0; }
+
+  @media (max-width: 1180px) {
+    #services .pm { grid-template-columns: minmax(0, 1fr); }
+    #services .pm-seg { grid-column: 1; margin-top: var(--sp-6); max-width: 720px; }
+  }
+  @media (max-width: 980px) {
+    #services .pm-item--wash .pm-card { min-height: 0; }
+  }
+  @media (max-width: 860px) {
+    #services .pm-list { grid-template-columns: minmax(0, 1fr); }
+    #services .pm-item--wash, #services .pm-item--workshop { grid-column: 1; }
+    /* phones: every card is compact, icon beside the name */
+    #services .pm-card,
+    #services .pm-item--workshop .pm-card,
+    #services .pm-item--fleet .pm-card {
+      grid-template-columns: auto minmax(0, 1fr);
+      grid-template-rows: auto auto;
+      column-gap: var(--sp-4); row-gap: var(--sp-3);
+      align-items: start;
+    }
+    #services .pm-foot,
+    #services .pm-item--workshop .pm-foot,
+    #services .pm-item--fleet .pm-foot { grid-column: 1 / -1; justify-content: space-between; }
+    #services .pm-item[data-off] .pm-foot { grid-column: 2; }
+    #services .pm-ico, #services .pm-item--fleet .pm-ico { width: 48px; height: 48px; }
+    #services .pm-ico svg { width: 28px; height: 28px; }
+  }
+  @media (max-width: 560px) {
+    #services .pm-opt-face { flex-direction: column; gap: 2px; min-height: 58px; padding: 6px 2px; font-size: var(--step--1); font-stretch: 94%; }
+    #services .pm-seg-track { border-radius: var(--r-panel); }
+    #services .pm-seg-thumb, #services .pm-opt-face { border-radius: calc(var(--r-panel) - 4px); }
+  }
+</style>
