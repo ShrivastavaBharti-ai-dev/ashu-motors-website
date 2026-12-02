@@ -3,8 +3,9 @@
  * Reviews: the Google rating and the four real reviews, verbatim from business.ts.
  * OWNER: A6.
  * - Server HTML is a plain horizontal row you can scroll (also the no-JS and reduced-motion view).
- * - With motion, the row drifts slowly, loops, can be dragged, and pauses on hover, focus
- *   or with the visible Pause toggle (WCAG 2.2.2). Loop copies are aria-hidden and inert.
+ * - With motion, the row loops and moves only when the visitor moves it: drag, swipe (with a
+ *   fling) or the arrow keys. It never drifts on its own (design system §4, WCAG 2.2.2).
+ *   Loop copies are aria-hidden and inert.
  */
 import Icon from './Icon.astro';
 import { business, reviews } from '../data/business';
@@ -52,12 +53,6 @@ const sizeOf = (text: string) => (text.length < 90 ? 'short' : 'long');
       </ul>
     </div>
 
-    <div class="wrap rv-controls">
-      <button type="button" class="rv-toggle" aria-pressed="false" data-rv-toggle hidden>
-        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" /></svg>
-        <span>Pause</span><span class="sr-only"> moving reviews</span>
-      </button>
-    </div>
   </div>
 </section>
 
@@ -154,19 +149,6 @@ const sizeOf = (text: string) => (text.length < 90 ? 'short' : 'long');
   [data-live] .rv-viewport.is-dragging { cursor: grabbing; }
   [data-live] .rv-track { will-change: transform; }
 
-  .rv-controls { display: flex; margin-top: var(--sp-5); }
-  .rv-toggle {
-    display: inline-flex; align-items: center; gap: 8px;
-    min-height: 44px; padding: 0 18px 0 14px;
-    border-radius: var(--r-pill);
-    font: 600 0.9375rem/1 var(--ff-body);
-    color: var(--text);
-    box-shadow: inset 0 0 0 1.5px var(--line);
-    transition: background-color var(--dur-1) ease, color var(--dur-1) ease, box-shadow var(--dur-2) ease;
-  }
-  .rv-toggle svg { width: 18px; height: 18px; fill: currentColor; }
-  .rv-toggle:hover { box-shadow: inset 0 0 0 1.5px var(--text); }
-  .rv-toggle[aria-pressed='true'] { background: var(--text); color: var(--bg); box-shadow: none; }
 
   @media (max-width: 860px) {
     .rv-head { grid-template-columns: 1fr; align-items: start; }
@@ -184,26 +166,22 @@ const sizeOf = (text: string) => (text.length < 90 ? 'short' : 'long');
   import { gsap, reducedMotion } from '../lib/gsap';
 
   const rail = document.querySelector<HTMLElement>('[data-rv]');
-  if (rail && !reducedMotion()) startDrift(rail);
+  if (rail && !reducedMotion()) startRail(rail);
 
-  function startDrift(rail: HTMLElement) {
+  function startRail(rail: HTMLElement) {
     const viewport = rail.querySelector<HTMLElement>('[data-rv-viewport]');
     const track = rail.querySelector<HTMLElement>('[data-rv-track]');
-    const toggle = rail.querySelector<HTMLButtonElement>('[data-rv-toggle]');
-    if (!viewport || !track || !toggle) return;
+    if (!viewport || !track) return;
 
     const originals = Array.from(track.children) as HTMLElement[];
     const setX = gsap.quickSetter(track, 'x', 'px') as (v: number) => void;
-    const phone = matchMedia('(max-width: 760px)');
-    const cruise = () => (phone.matches ? 18 : 26); // px per second
 
     let clones: HTMLElement[] = [];
     let loopW = 0;     // width of one full set of reviews (the loop period)
     let x = 0;         // track offset, kept within (-2 loopW, -loopW]; -loopW lines the originals up with the page
-    let speed = 0;     // current drift speed, eased toward cruise or 0
     let fling = 0;     // release velocity after a drag, px/s
     let nudge = 0;     // pending keyboard movement, px
-    let paused = false, hovering = false, focused = false, dragging = false, ticking = false;
+    let dragging = false, ticking = false;
 
     const wrap = (v: number) => (loopW ? (((v % loopW) - loopW) % loopW) - loopW : v);
 
@@ -232,12 +210,8 @@ const sizeOf = (text: string) => (text.length < 90 ? 'short' : 'long');
 
     function tick(_time: number, deltaMs: number) {
       const dt = Math.min(deltaMs, 64) / 1000;
-      const target = paused || hovering || focused || dragging ? 0 : cruise();
-      speed += (target - speed) * (1 - Math.exp(-dt * 2.5)); // brake and pull away gently
-      if (target === 0 && speed < 0.05) speed = 0;
-      if (!speed && !fling && !nudge && !dragging) return; // parked: nothing to draw
+      if (!fling && !nudge && !dragging) return; // parked: nothing to draw
       if (!dragging) {
-        x -= speed * dt;
         if (fling) {
           x += fling * dt;
           fling *= Math.exp(-dt * 4);
@@ -262,7 +236,6 @@ const sizeOf = (text: string) => (text.length < 90 ? 'short' : 'long');
     rail.dataset.live = '';
     viewport.scrollLeft = 0;
     build();
-    toggle.hidden = false;
 
     // If the browser ever scrolls the row itself (find in page), fold that into the drift offset.
     viewport.addEventListener('scroll', () => {
@@ -283,22 +256,10 @@ const sizeOf = (text: string) => (text.length < 90 ? 'short' : 'long');
       build();
     }).observe(viewport);
 
-    toggle.addEventListener('click', () => {
-      paused = !paused;
-      toggle.setAttribute('aria-pressed', String(paused));
-    });
-
-    // Mouse hover and keyboard focus hold the rail still (a click or tap does not park it).
-    viewport.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') hovering = true; });
-    viewport.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') hovering = false; });
-    viewport.addEventListener('focusin', () => { focused = viewport.matches(':focus-visible'); });
-    viewport.addEventListener('focusout', () => { focused = false; });
-
     // Arrow keys step to the next or previous review and line it up with the page edge.
     viewport.addEventListener('keydown', (e) => {
       if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
       e.preventDefault();
-      focused = true;
       const stops = originals.map((el) => el.offsetLeft - originals[0].offsetLeft); // 0 … < loopW
       const at = ((-(x + nudge) % loopW) + loopW) % loopW; // where the rail is heading
       const target = e.key === 'ArrowRight'

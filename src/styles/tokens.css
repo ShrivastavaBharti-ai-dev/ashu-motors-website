@@ -43,7 +43,7 @@
   --gutter: clamp(16px, 4vw, 40px);
   --maxw: 1240px;
   --header-h: 64px;
-  --strip-h: 38px; /* pickup strip above the header; hero reserves it at scroll 0 */
+  --strip-h: 44px; /* pickup strip above the header (a 44px tap target); hero reserves it at scroll 0 */
 
   /* ---- radius: hierarchical, not one value everywhere ---- */
   --r-pill: 999px;

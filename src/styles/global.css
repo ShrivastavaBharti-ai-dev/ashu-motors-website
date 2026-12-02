@@ -3,7 +3,12 @@
 
 *, *::before, *::after { box-sizing: border-box; }
 * { margin: 0; padding: 0; }
-html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+html {
+  -webkit-text-size-adjust: 100%; text-size-adjust: 100%;
+  /* Keyboard focus, anchors and scrollIntoView stop clear of the sticky header (and the phone dock below). */
+  scroll-padding-top: calc(var(--header-h) + 12px);
+}
+@media (max-width: 760px) { html { scroll-padding-bottom: calc(96px + env(safe-area-inset-bottom)); } }
 body {
   background: var(--bg);
   color: var(--text);
@@ -35,7 +40,7 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 
 /* ---------- layout ---------- */
 .wrap { width: min(100% - 2 * var(--gutter), var(--maxw)); margin-inline: auto; }
-.section { padding-block: var(--section-y); scroll-margin-top: calc(var(--header-h) + 8px); }
+.section { padding-block: var(--section-y); }
 .section--tight-top { padding-top: 0; }
 
 /* ---------- type ---------- */
@@ -102,7 +107,8 @@ h2.display { font-size: var(--step-4); max-width: 18ch; }
   color: var(--text);
 }
 .pulse-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--wa-500); flex: none; }
-.js .pulse-dot { animation: pulse-dot 1.8s infinite; }
+/* A few pulses to draw the eye, then still (auto-motion stops within ~5 s, WCAG 2.2.2). */
+.js .pulse-dot { animation: pulse-dot 1.8s 3; }
 .pulse-dot--red { background: var(--red-600); }
 .js .pulse-dot--red { animation-name: pulse-dot-red; }
 @keyframes pulse-dot-red { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--red-600) 60%, transparent); } 70%, 100% { box-shadow: 0 0 0 9px transparent; } }

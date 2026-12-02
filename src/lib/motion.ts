@@ -25,7 +25,7 @@ export function initMotion(): void {
   if (!reducedMotion()) {
     const lenis = new Lenis({
       autoRaf: false,
-      anchors: { offset: -72 },
+      anchors: true, // the header offset comes from html { scroll-padding-top } (global.css)
       syncTouch: false, // phones keep native touch scrolling
     });
     lenis.on('scroll', ScrollTrigger.update);
