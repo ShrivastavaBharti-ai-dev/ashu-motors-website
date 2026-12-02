@@ -1,8 +1,144 @@
 ---
-/** OWNER: A5. Stub created by lead; replace with the real section. Keep the id and heading semantics. */
+/**
+ * Book in a minute (owner: A5). The WhatsApp booking builder island, server-rendered
+ * with fixed defaults and hydrated when it scrolls into view. Its styles live here,
+ * scoped under .booking (the island's own markup is reached with :global()).
+ */
+import BookingBuilder from './BookingBuilder';
 ---
-<section class="section" id="book" aria-labelledby="book-title">
-  <div class="wrap section-head">
-    <h2 id="book-title" class="display chrome">Book in a minute</h2>
+<section class="section booking" id="book" aria-labelledby="book-title">
+  <div class="wrap">
+    <div class="section-head">
+      <h2 id="book-title" class="display chrome">Book in a minute</h2>
+      <p>Pick a service and a time. We confirm on WhatsApp.</p>
+    </div>
+    <BookingBuilder client:visible />
   </div>
 </section>
+
+<style>
+  .booking :global(.bb) {
+    display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(300px, 1fr);
+    gap: clamp(28px, 5vw, 72px); align-items: start;
+  }
+
+  /* ---- fieldsets: an order sheet, legend on the left, choices on the right ---- */
+  .booking :global(.bb-set) {
+    --legend-w: 10.5rem;
+    display: flow-root; min-width: 0; border: 0;
+    padding: var(--sp-5) 0;
+    border-top: 1px solid var(--line);
+  }
+  .booking :global(.bb-set:first-child) { border-top: 0; padding-top: 0; }
+  .booking :global(.bb-legend) {
+    float: left; width: var(--legend-w); padding: 11px 0 0;
+    font-weight: 700; font-stretch: 105%;
+  }
+  .booking :global(.bb-set > :not(legend)) { margin-left: calc(var(--legend-w) + var(--sp-5)); }
+
+  /* Shared option mechanics: a real radio stretched over its face. */
+  .booking :global(.bb-opt) { position: relative; display: inline-flex; min-width: 0; }
+  .booking :global(.bb-input) {
+    position: absolute; inset: 0; width: 100%; height: 100%;
+    margin: 0; opacity: 0; cursor: pointer; z-index: 1;
+  }
+  .booking :global(.bb-input:disabled) { cursor: not-allowed; }
+  .booking :global(.bb-face) {
+    display: inline-flex; align-items: center; min-height: 44px; width: 100%;
+    padding: 0 16px; border-radius: var(--r-chip);
+    font-weight: 560; line-height: 1.2;
+    box-shadow: inset 0 0 0 1.5px var(--line);
+    transition: background-color var(--dur-1) ease, color var(--dur-1) ease, box-shadow var(--dur-1) ease;
+  }
+  .booking :global(.bb-opt:hover .bb-input:not(:disabled):not(:checked) + .bb-face) { box-shadow: inset 0 0 0 1.5px var(--muted); }
+  .booking :global(.bb-input:checked + .bb-face) { background: var(--text); color: var(--bg); box-shadow: none; }
+  .booking :global(.bb-input:focus-visible + .bb-face) { outline: 3px solid var(--focus); outline-offset: 3px; }
+  .booking :global(.bb-input:disabled + .bb-face) { color: var(--muted); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--line) 60%, transparent); }
+  .booking :global(.bb-input:disabled + .bb-face .bb-main) { text-decoration: line-through; text-decoration-thickness: 1.5px; }
+
+  /* Service: wrapping chips */
+  .booking :global(.bb-chips) { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
+
+  /* Vehicle and pickup: a segmented switch */
+  .booking :global(.bb-seg) {
+    display: flex; width: fit-content; max-width: 100%; flex-wrap: wrap; gap: 2px; padding: 4px;
+    border-radius: var(--r-pill);
+    background: color-mix(in srgb, var(--text) 7%, transparent);
+  }
+  .booking :global(.bb-seg .bb-face) { border-radius: var(--r-pill); box-shadow: none; padding: 0 18px; }
+
+  /* Day and time: two-line tiles */
+  .booking :global(.bb-tiles) { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--sp-2); }
+  .booking :global(.bb-tile .bb-face) {
+    flex-direction: column; align-items: flex-start; justify-content: center; gap: 2px;
+    min-height: 64px; padding: 10px 14px; border-radius: var(--r-tile);
+  }
+  .booking :global(.bb-main) { font-weight: 650; }
+  .booking :global(.bb-sub) { font-size: var(--step--1); font-weight: 450; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .booking :global(.bb-input:checked + .bb-face .bb-sub) { color: color-mix(in srgb, var(--bg) 72%, var(--text)); }
+  .booking :global(.bb-note) { margin-top: var(--sp-2); font-size: var(--step--1); color: var(--accent-text); font-weight: 600; }
+  .booking :global(.bb-note:empty) { display: none; }
+
+  /* Pickup area */
+  .booking :global(.bb-pickup) { display: grid; gap: var(--sp-4); justify-items: start; }
+  .booking :global(.bb-area) { display: grid; gap: 6px; width: min(100%, 26rem); }
+  .booking :global(.bb-area[hidden]) { display: none; }
+  .booking :global(.bb-area-label) { font-weight: 600; }
+  .booking :global(.bb-optional) { color: var(--muted); font-weight: 450; }
+  .booking :global(.bb-text) {
+    min-height: 48px; padding: 0 14px; width: 100%;
+    font: inherit; color: var(--text);
+    background: var(--surface); border: 0; border-radius: var(--r-chip);
+    box-shadow: inset 0 0 0 1.5px var(--line);
+  }
+  .booking :global(.bb-text:hover) { box-shadow: inset 0 0 0 1.5px var(--muted); }
+  .booking :global(.bb-text:focus-visible) { outline: 3px solid var(--focus); outline-offset: 2px; }
+
+  /* ---- the message, as it will look in WhatsApp ---- */
+  .booking :global(.bb-side) { position: sticky; top: calc(var(--header-h) + var(--sp-5)); display: grid; gap: var(--sp-3); }
+  .booking :global(.bb-chat) {
+    display: grid; gap: var(--sp-4);
+    padding: var(--sp-4);
+    border-radius: var(--r-panel);
+    background: var(--bg-2);
+    box-shadow: inset 0 0 0 1px var(--line);
+  }
+  .booking :global(.bb-chat-head) {
+    display: flex; align-items: center; gap: var(--sp-3);
+    padding-bottom: var(--sp-3); border-bottom: 1px solid var(--line);
+  }
+  .booking :global(.bb-avatar) {
+    flex: none; width: 40px; height: 40px; border-radius: 50%;
+    display: grid; place-items: center;
+    background: var(--wa-500); color: var(--wa-ink);
+  }
+  .booking :global(.bb-avatar svg) { width: 22px; height: 22px; fill: currentColor; }
+  .booking :global(.bb-who) { display: grid; line-height: 1.25; }
+  .booking :global(.bb-who-name) { font-weight: 700; }
+  .booking :global(.bb-who-num) { font-size: var(--step--1); color: var(--muted); font-variant-numeric: tabular-nums; }
+  .booking :global(.bb-bubble) {
+    position: relative; justify-self: end; max-width: 100%;
+    padding: 12px 16px 14px;
+    border-radius: 16px 16px 4px 16px;
+    background: color-mix(in srgb, var(--wa-500) 20%, var(--surface));
+    white-space: pre-line; overflow-wrap: anywhere;
+    line-height: 1.5;
+  }
+  .booking :global(.bb-spark) { border-radius: var(--r-pill); }
+  .booking :global(.bb-hint) { font-size: var(--step--1); color: var(--muted); text-align: center; text-wrap: balance; }
+  .booking :global(.bb-call) { min-height: 48px; }
+
+  @media (max-width: 960px) {
+    .booking :global(.bb) { grid-template-columns: 1fr; }
+    .booking :global(.bb-side) { position: static; }
+  }
+  @media (max-width: 640px) {
+    .booking :global(.bb-legend) { width: 100%; padding: 0 0 var(--sp-3); }
+    .booking :global(.bb-set > :not(legend)) { margin-left: 0; clear: both; }
+    .booking :global(.bb-tile .bb-face) { padding: 10px; }
+    .booking :global(.bb-sub) { font-stretch: 90%; letter-spacing: -0.01em; }
+    .booking :global(.bb-seg) { width: 100%; }
+    .booking :global(.bb-seg .bb-opt) { flex: 1 1 auto; }
+    .booking :global(.bb-seg .bb-face) { justify-content: center; padding: 0 12px; }
+  }
+</style>
