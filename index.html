@@ -68,7 +68,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,300;6..72,400;6..72,500&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
-:root{--wa:#25d366;--text:#e9e4d9;--black:#000;--panel:#141414;--line:#262626;--cream:#ece6d8;--dim:#8f897c;--slate:#3b4766;--amber:#e8a33d}
+:root{--aqua:#4fd8c8;--wa:#25d366;--text:#e9e4d9;--black:#000;--panel:#141414;--line:#262626;--cream:#ece6d8;--dim:#8f897c;--slate:#3b4766;--amber:#e8a33d}
 *{box-sizing:border-box;margin:0;padding:0}
 html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
 body{background:var(--black);color:var(--cream);font:400 13px/1.65 "Geist Mono",ui-monospace,monospace}
@@ -90,7 +90,10 @@ img{display:block;max-width:100%}
 .btn.solid{background:var(--amber);color:#000}
 .btn.ghost:hover{background:#ffffff2e}
 .btn.green{background:var(--wa);color:#000}.btn.green:hover{background:#4be083}
-.btn.maps{background:#4285f4;color:#fff}.btn.maps:hover{background:#5b97f6}.btn.solid:hover{background:#f2b65a}
+.btn.maps{background:#4285f4;color:#fff}.btn.maps:hover{background:#5b97f6}
+.badge{display:inline-block;vertical-align:middle;margin-left:12px;padding:3px 10px;border-radius:999px;border:1px solid #4fd8c866;background:#4fd8c814;color:var(--aqua);font:500 13px/1.5 "Geist Mono",monospace;letter-spacing:0}
+.pickup-cta{display:block;margin-top:56px;padding:18px 20px;border-radius:4px;background:var(--aqua);color:#000;text-align:center;text-decoration:none;font:600 16px/1.3 "Geist Mono",monospace;letter-spacing:.08em}
+.pickup-cta:hover{background:#7ae4d8}.pickup-cta small{display:block;font-weight:400;letter-spacing:0;font-size:13px;margin-top:4px}.btn.solid:hover{background:#f2b65a}
 
 /* hero */
 .hero{position:relative;height:100svh;min-height:560px;overflow:hidden;display:grid;place-items:center;text-align:center}
@@ -213,7 +216,7 @@ footer.site .credit{grid-column:1/-1;font-size:11px;color:#5d584f}
 </div></section>
 
 <section class="block" id="pickup"><div class="wrap">
-  <div class="head"><span class="num" aria-hidden="true">02</span><h2 class="serif">Doorstep pickup and drop</h2>
+  <div class="head"><span class="num" aria-hidden="true">02</span><h2 class="serif">Doorstep pickup and drop <span class="badge">(Only Ones to do in Jabalpur)</span></h2>
     <p>You don’t need to drive down or wait at the centre. Call us and our driver collects your car, brings it in for washing and servicing, and drops it back at your door.</p></div>
   <ol class="steps">
     <li><small>Step 1</small><b>Call to book</b><p>Call 92329 23964 and tell us your address.</p></li>
@@ -221,6 +224,7 @@ footer.site .credit{grid-column:1/-1;font-size:11px;color:#5d584f}
     <li><small>Step 3</small><b>Washing and servicing</b><p>Our team washes, details and services the car.</p></li>
     <li><small>Step 4</small><b>Delivered back</b><p>We drive the car back to your house.</p></li>
   </ol>
+  <a class="pickup-cta" href="tel:+919232923964">CALL FOR PICKUP<small>92329 23964</small></a>
 </div></section>
 
 <section class="block" id="reviews"><div class="wrap">
