@@ -107,6 +107,11 @@ const bookMsg = 'Hi Ashu Motors, I would like to book a car wash.';
   .hero-head, .hero-foot { position: relative; z-index: var(--z-content); }
   /* Narrow measure: the H1 keeps the left column so the car owns the right half (no text over the car). */
   .hero-h1 { font-size: clamp(2.375rem, 0.9rem + 4.4vw, 5.5rem); max-width: 11ch; }
+  /* Side-by-side desktop layout: the car owns the right half and its body rises into the H1's third
+     line ("Madan Mahal," kept whole). Size the H1 so that line ends left of the car at every stage. */
+  @media (min-width: 901px) and (min-aspect-ratio: 4/3) {
+    .hero-h1 { font-size: clamp(3rem, 0.9rem + 3.4vw, 4.5rem); }
+  }
   .hero-h1 .w { display: inline-block; padding-right: 0.06em; }
 
   .hero-foot { grid-row: 3; display: flex; align-items: flex-end; justify-content: space-between; gap: var(--sp-6); }
