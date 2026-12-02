@@ -1,4 +1,234 @@
 ---
-/** OWNER: A3. Speedometer loader shown over the canvas area while the 3D loads. */
+/**
+ * OWNER: A3. Speedometer loader shown over the car zone while the 3D loads.
+ * - Appears on the first 'ashu:3d-progress' (after a short grace, so a cached load never flashes it).
+ * - The needle follows progress; on 'ashu:3d-ready' it sweeps into the redline, glows and exits (< 600 ms).
+ * - On 'ashu:3d-failed' (or a long stall) it simply fades out; the poster stays.
+ * - Once per session, never under reduced motion, never over the H1 or the hero copy (placed in the gap between them).
+ * Decorative only: it lives in the aria-hidden .hero-visual and takes no pointer events.
+ */
+const CX = 100;
+const CY = 100;
+const START = -120; // degrees from 12 o'clock, clockwise
+const SWEEP = 240;
+const deg = (v: number) => START + (SWEEP * v) / 100;
+const polar = (r: number, d: number): [number, number] => {
+  const a = ((d - 90) * Math.PI) / 180;
+  return [+(CX + r * Math.cos(a)).toFixed(2), +(CY + r * Math.sin(a)).toFixed(2)];
+};
+const arc = (r: number, from: number, to: number) => {
+  const [x0, y0] = polar(r, deg(from));
+  const [x1, y1] = polar(r, deg(to));
+  const large = (SWEEP * (to - from)) / 100 > 180 ? 1 : 0;
+  return `M${x0} ${y0}A${r} ${r} 0 ${large} 1 ${x1} ${y1}`;
+};
+const ticks = Array.from({ length: 21 }, (_, i) => {
+  const v = i * 5;
+  const major = v % 20 === 0;
+  const [x1, y1] = polar(major ? 70 : 77, deg(v));
+  const [x2, y2] = polar(84, deg(v));
+  return { v, major, x1, y1, x2, y2 };
+});
 ---
-<div class="speedo" data-speedo hidden aria-hidden="true"></div>
+<div class="speedo" data-speedo data-start={START} data-sweep={SWEEP} hidden aria-hidden="true">
+  <svg class="speedo-dial" viewBox="0 0 200 200" focusable="false">
+    <path class="speedo-track" d={arc(91, 0, 100)} />
+    <path class="speedo-red" d={arc(91, 80, 100)} />
+    <path class="speedo-fill" d={arc(62, 0, 100)} pathLength="100" data-speedo-fill />
+    {ticks.map((t) => (
+      <line class:list={['speedo-tick', { 'is-major': t.major, 'is-red': t.v >= 80 }]} x1={t.x1} y1={t.y1} x2={t.x2} y2={t.y2} data-v={t.v} />
+    ))}
+    <g class="speedo-needle" data-speedo-needle transform={`rotate(${START} ${CX} ${CY})`}>
+      <path d="M98.4 112 L101.6 112 L100.7 30 L99.3 30 Z" />
+    </g>
+    <circle class="speedo-cap" cx={CX} cy={CY} r="9" />
+    <circle class="speedo-cap-dot" cx={CX} cy={CY} r="3" />
+  </svg>
+  <div class="speedo-readout"><span data-speedo-val>0</span><small>%</small></div>
+</div>
+
+<style>
+  .speedo {
+    --speedo-size: 216px;
+    position: absolute;
+    left: var(--speedo-x, 68%);
+    top: var(--speedo-y, 52%);
+    width: var(--speedo-size); height: var(--speedo-size);
+    translate: -50% -50%;
+    z-index: 1;
+    pointer-events: none;
+    border-radius: 50%;
+    background: color-mix(in srgb, var(--surface) 90%, transparent);
+    -webkit-backdrop-filter: blur(10px) saturate(1.15); backdrop-filter: blur(10px) saturate(1.15);
+    box-shadow: var(--shadow-lift), inset 0 0 0 1px color-mix(in srgb, var(--line) 70%, transparent);
+    transition: box-shadow var(--dur-2) ease;
+  }
+  /* Polished bezel: the same chrome as the H1 lettering, as a thin ring. */
+  .speedo::before {
+    content: ''; position: absolute; inset: 0; border-radius: inherit;
+    background: var(--chrome);
+    -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 3px), black calc(100% - 2.5px));
+    mask: radial-gradient(farthest-side, transparent calc(100% - 3px), black calc(100% - 2.5px));
+  }
+  .speedo-dial { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  .speedo-dial path, .speedo-dial line { fill: none; stroke-linecap: round; }
+  .speedo-track { stroke: color-mix(in srgb, var(--line) 80%, transparent); stroke-width: 3; }
+  .speedo-red { stroke: var(--red-600); stroke-width: 3; }
+  .speedo-fill {
+    stroke: color-mix(in srgb, var(--text) 22%, transparent); stroke-width: 2;
+    stroke-dasharray: 100 100; stroke-dashoffset: 100;
+  }
+  .speedo-tick { stroke: color-mix(in srgb, var(--muted) 55%, transparent); stroke-width: 1.4; transition: stroke var(--dur-1) ease; }
+  .speedo-tick.is-major { stroke-width: 2.6; }
+  .speedo-tick.is-on { stroke: var(--text); }
+  .speedo-tick.is-red.is-on { stroke: var(--accent-text); }
+  .speedo-needle path { fill: var(--red-600); stroke: none; }
+  .speedo-cap { fill: var(--surface); stroke: var(--line); stroke-width: 1.5; }
+  .speedo-cap-dot { fill: var(--red-600); }
+
+  .speedo-readout {
+    position: absolute; left: 50%; top: 71%; translate: -50% 0;
+    display: flex; align-items: baseline; gap: 2px;
+    color: var(--text);
+    font: italic 800 max(1.25rem, calc(var(--speedo-size) * 0.135))/1 var(--ff-display);
+    font-stretch: 125%;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.02em;
+  }
+  .speedo-readout small { font: 650 var(--step--1)/1 var(--ff-body); color: var(--muted); }
+
+  /* Ignition: redline and needle flare for a beat before the gauge leaves. */
+  .speedo.is-lit {
+    box-shadow: var(--shadow-lift), inset 0 0 0 1px color-mix(in srgb, var(--red-600) 60%, transparent),
+      0 0 48px color-mix(in srgb, var(--red-600) 38%, transparent);
+  }
+  .speedo.is-lit .speedo-red { stroke-width: 5; filter: drop-shadow(0 0 4px var(--red-400)); }
+  .speedo.is-lit .speedo-needle { filter: drop-shadow(0 0 5px var(--red-400)); }
+  .speedo.is-lit .speedo-fill { stroke: color-mix(in srgb, var(--red-600) 60%, transparent); }
+</style>
+
+<script>
+  import { gsap, reducedMotion } from '../lib/gsap';
+
+  const KEY = 'ashu-speedo-seen';
+  const GRACE_MS = 140; // a cached/instant load never flashes the gauge
+  const STALL_MS = 25_000; // no progress for this long: give up quietly, the poster stays
+  const GAP = 18; // clearance from the H1 above and the hero copy below
+
+  const el = document.querySelector<HTMLElement>('[data-speedo]');
+  let seen = false;
+  try { seen = sessionStorage.getItem(KEY) === '1'; } catch {}
+
+  if (el && !seen && !reducedMotion()) initSpeedo(el);
+
+  function initSpeedo(el: HTMLElement): void {
+    const start = Number(el.dataset.start);
+    const sweep = Number(el.dataset.sweep);
+    const needle = el.querySelector<SVGGElement>('[data-speedo-needle]');
+    const fill = el.querySelector<SVGPathElement>('[data-speedo-fill]');
+    const val = el.querySelector<HTMLElement>('[data-speedo-val]');
+    const ticks = [...el.querySelectorAll<SVGLineElement>('[data-v]')].map((t) => ({ t, v: Number(t.dataset.v) }));
+
+    const gauge = { v: 0 };
+    let shownValue = -1;
+    const render = () => {
+      const v = gauge.v;
+      needle?.setAttribute('transform', `rotate(${(start + (sweep * v) / 100).toFixed(2)} 100 100)`);
+      if (fill) fill.style.strokeDashoffset = (100 - v).toFixed(2);
+      const n = Math.round(v);
+      if (n === shownValue) return;
+      shownValue = n;
+      if (val) val.textContent = String(n);
+      for (const { t, v: tv } of ticks) t.classList.toggle('is-on', tv <= v + 0.5);
+    };
+    const needleTo = gsap.quickTo(gauge, 'v', { duration: 0.7, ease: 'power3.out', onUpdate: render });
+
+    type Phase = 'idle' | 'pending' | 'shown' | 'done';
+    let phase: Phase = 'idle';
+    let target = 0;
+    let graceTimer = 0;
+    let stallTimer = 0;
+
+    /** Centre the gauge in the free band between the H1 and the hero copy. False when there is no room. */
+    const place = (): boolean => {
+      const box = el.parentElement?.getBoundingClientRect();
+      if (!box || box.height === 0) return false;
+      const h1 = document.querySelector('.hero-h1')?.getBoundingClientRect();
+      const below = ['.hero-copy', '.hero-side']
+        .map((s) => document.querySelector(s)?.getBoundingClientRect())
+        .filter((r): r is DOMRect => !!r && r.height > 0);
+      const phoneLayout = matchMedia('(max-width: 900px)').matches;
+      const top = (h1 ? h1.bottom : box.top + box.height * 0.3) + GAP;
+      const bottom = Math.min(box.bottom, ...below.map((r) => r.top)) - GAP;
+      const size = Math.min(phoneLayout ? 184 : 216, bottom - top);
+      if (size < 132) return false;
+      const x = phoneLayout ? box.width / 2 : box.width * 0.68;
+      el.style.setProperty('--speedo-size', `${Math.round(size)}px`);
+      el.style.setProperty('--speedo-x', `${Math.round(x)}px`);
+      el.style.setProperty('--speedo-y', `${Math.round((top + bottom) / 2 - box.top)}px`);
+      return true;
+    };
+
+    const cleanup = () => {
+      phase = 'done';
+      clearTimeout(graceTimer);
+      clearTimeout(stallTimer);
+      window.removeEventListener('ashu:3d-progress', onProgress);
+      window.removeEventListener('ashu:3d-ready', onReady);
+      window.removeEventListener('ashu:3d-failed', onFailed);
+      window.removeEventListener('resize', onResize);
+    };
+    const hideNow = () => { el.hidden = true; el.classList.remove('is-lit'); gsap.set(el, { clearProps: 'opacity,scale' }); };
+
+    const fadeOut = () => {
+      cleanup();
+      gsap.to(el, { opacity: 0, duration: 0.3, ease: 'power1.out', overwrite: true, onComplete: hideNow });
+    };
+
+    const show = () => {
+      if (phase !== 'pending') return;
+      if (!place()) { cleanup(); return; }
+      phase = 'shown';
+      try { sessionStorage.setItem(KEY, '1'); } catch {}
+      render();
+      el.hidden = false;
+      gsap.fromTo(el, { opacity: 0, scale: 0.9 }, { opacity: 1, scale: 1, duration: 0.5 });
+      needleTo(target);
+      window.addEventListener('resize', onResize);
+    };
+
+    function onResize() { if (phase === 'shown' && !place()) fadeOut(); }
+
+    function onProgress(e: WindowEventMap['ashu:3d-progress']) {
+      const p = Number(e.detail?.progress);
+      target = Math.max(target, Number.isFinite(p) ? Math.min(1, Math.max(0, p)) * 100 : 0);
+      clearTimeout(stallTimer);
+      stallTimer = window.setTimeout(() => { if (phase === 'shown') fadeOut(); else cleanup(); }, STALL_MS);
+      if (phase === 'idle') {
+        phase = 'pending';
+        graceTimer = window.setTimeout(show, GRACE_MS);
+      } else if (phase === 'shown') {
+        needleTo(target);
+      }
+    }
+
+    // Loaded: the needle sweeps into the redline, the dial flares (ignition) and the gauge leaves. 580 ms total.
+    function onReady() {
+      if (phase !== 'shown') { cleanup(); return; }
+      cleanup();
+      gsap.timeline({ onComplete: hideNow })
+        .to(gauge, { v: 100, duration: 0.24, ease: 'power2.in', onUpdate: render, overwrite: true })
+        .add(() => el.classList.add('is-lit'))
+        .to(el, { opacity: 0, scale: 1.06, duration: 0.3, ease: 'power2.in' }, '+=0.04');
+    }
+
+    function onFailed() {
+      if (phase !== 'shown') { cleanup(); return; }
+      fadeOut();
+    }
+
+    window.addEventListener('ashu:3d-progress', onProgress);
+    window.addEventListener('ashu:3d-ready', onReady);
+    window.addEventListener('ashu:3d-failed', onFailed);
+  }
+</script>
