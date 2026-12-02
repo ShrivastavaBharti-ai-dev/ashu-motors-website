@@ -1,8 +1,338 @@
 ---
-/** OWNER: A6. Stub created by lead; replace with the real section. Keep the id and heading semantics. */
+/**
+ * Reviews: the Google rating and the four real reviews, verbatim from business.ts.
+ * OWNER: A6.
+ * - Server HTML is a plain horizontal row you can scroll (also the no-JS and reduced-motion view).
+ * - With motion, the row drifts slowly, loops, can be dragged, and pauses on hover, focus
+ *   or with the visible Pause toggle (WCAG 2.2.2). Loop copies are aria-hidden and inert.
+ */
+import Icon from './Icon.astro';
+import { business, reviews } from '../data/business';
+
+const { rating, links } = business;
+// Typography follows the quote: long reviews read as text, a short one is set like a headline.
+const sizeOf = (text: string) => (text.length < 90 ? 'short' : 'long');
 ---
-<section class="section" id="reviews" aria-labelledby="reviews-title">
-  <div class="wrap section-head">
+<section class="section reviews" id="reviews" aria-labelledby="reviews-title">
+  <div class="wrap rv-head">
     <h2 id="reviews-title" class="display chrome">People love the shine.</h2>
+
+    <div class="rating">
+      <span class="rating-num display chrome" aria-hidden="true">{rating.display}</span>
+      <p class="rating-text">
+        <span class="stars">
+          {Array.from({ length: 5 }, () => <Icon name="star" />)}
+          <span class="sr-only">{`Rated ${rating.display} out of 5`}</span>
+        </span>
+        <span class="rating-count">{`from ${rating.count} Google reviews`}</span>
+      </p>
+      <div class="rating-links">
+        <a class="btn rv-google" href={links.directions}>See us on Google</a>
+        <a class="btn btn--ghost" href={links.writeReview}>Write a review</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="rv-rail" data-rv>
+    <div class="rv-viewport" data-rv-viewport tabindex="0" role="region" aria-label="Google reviews">
+      <ul class="rv-track" data-rv-track>
+        {reviews.map((r) => (
+          <li class="rv-item" data-size={sizeOf(r.text)}>
+            <figure class="rv-fig">
+              <blockquote class="rv-quote">
+                <p class={sizeOf(r.text) === 'short' ? 'chrome' : undefined}>{r.text}</p>
+              </blockquote>
+              <figcaption class="rv-by">
+                <span class="rv-name">{r.author}</span>
+                <span class="rv-src">Google review</span>
+              </figcaption>
+            </figure>
+          </li>
+        ))}
+      </ul>
+    </div>
+
+    <div class="wrap rv-controls">
+      <button type="button" class="rv-toggle" aria-pressed="false" data-rv-toggle hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" /></svg>
+        <span>Pause</span><span class="sr-only"> moving reviews</span>
+      </button>
+    </div>
   </div>
 </section>
+
+<style>
+  /* ---------- heading + rating ---------- */
+  .rv-head {
+    display: grid; grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end; gap: var(--sp-6) var(--sp-7);
+    margin-bottom: clamp(40px, 6vw, 72px);
+  }
+  .rv-head h2 { max-width: 11ch; }
+  .rating {
+    display: grid; grid-template-columns: auto auto;
+    grid-template-areas: 'num text' 'num links';
+    align-items: center; gap: var(--sp-3) clamp(16px, 2vw, 28px);
+  }
+  .rating-num {
+    grid-area: num;
+    font-size: clamp(4.5rem, 2.6rem + 6vw, 8.5rem);
+    line-height: 0.8; letter-spacing: -0.03em;
+    padding: 0.06em 0.08em 0.06em 0; /* room for the italic overhang and gradient clip */
+    /* Drop the chrome horizon below Hubot's barred zero so the bar stays bright. */
+    background-size: 100% 150%; background-position: 0 0;
+  }
+  .rating-text { grid-area: text; align-self: end; display: grid; gap: 2px; }
+  .rating-links { grid-area: links; align-self: start; }
+  .stars { display: inline-flex; gap: 3px; color: var(--amber-400); }
+  .stars :global(svg) { width: 22px; height: 22px; }
+  .rating-count { color: var(--muted); }
+  .rating-links { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
+  .rating-links .btn { min-height: 44px; padding: 0 18px; font-size: 0.9375rem; }
+  .rv-google { --btn-bg: var(--text); --btn-fg: var(--bg); }
+  .rv-google:hover { box-shadow: var(--shadow-lift); }
+
+  /* ---------- the rail ----------
+     Default (no JS, reduced motion): a native scrolling row with snap points.
+     [data-live] (JS + motion): overflow hidden, GSAP moves the track. */
+  .rv-viewport {
+    --rv-pad: clamp(16px, 2.4vw, 40px);
+    /* left edge of .wrap measured inside the full-width rail */
+    --rail: max(var(--gutter), calc((100% - var(--maxw)) / 2));
+    overflow-x: auto; overscroll-behavior-x: contain;
+    scroll-snap-type: x proximity;
+    scroll-padding-inline: calc(var(--rail) - var(--rv-pad));
+    scrollbar-width: thin; scrollbar-color: var(--line) transparent;
+    -webkit-mask-image: linear-gradient(90deg, transparent, black var(--gutter), black calc(100% - var(--gutter)), transparent);
+    mask-image: linear-gradient(90deg, transparent, black var(--gutter), black calc(100% - var(--gutter)), transparent);
+    padding-bottom: var(--sp-4);
+  }
+  .rv-viewport:focus-visible { outline-offset: -3px; border-radius: var(--r-tile); }
+  .rv-track {
+    list-style: none; display: flex; align-items: stretch; width: max-content;
+    padding-inline: max(0px, calc(var(--rail) - var(--rv-pad)));
+  }
+  .rv-item {
+    flex: none; display: flex;
+    width: var(--w, clamp(17rem, 82vw, 29rem));
+    padding: 2px var(--rv-pad) 0;
+    border-left: 1px solid var(--line);
+    scroll-snap-align: start;
+  }
+  .rv-item[data-size='short'] { --w: clamp(17rem, 82vw, 36rem); }
+  .rv-fig { display: flex; flex-direction: column; gap: var(--sp-5); width: 100%; }
+
+  .rv-quote { position: relative; padding-top: clamp(40px, 3.6vw, 52px); }
+  .rv-quote::before {
+    content: '\201C'; content: '\201C' / '';
+    position: absolute; left: -0.04em; top: 0;
+    font: italic 800 clamp(4.5rem, 3.5rem + 2.6vw, 6rem)/1 var(--ff-display);
+    color: var(--accent-text);
+    height: 0.6em; overflow: hidden;
+  }
+  .rv-quote p {
+    font-size: var(--step-1); line-height: 1.42; font-weight: 430;
+    letter-spacing: -0.005em; text-wrap: pretty;
+  }
+  .rv-item[data-size='short'] .rv-quote p {
+    font: italic 800 var(--step-3)/1.02 var(--ff-display);
+    font-stretch: 115%; letter-spacing: -0.01em; text-wrap: balance;
+    padding-bottom: 0.08em;
+    /* One chrome sweep per line (tile = line height), so no line sits in the dark horizon band. */
+    background-size: 100% 1.02em;
+  }
+  .rv-by { margin-top: auto; display: grid; gap: 1px; padding-bottom: var(--sp-1); }
+  .rv-name { font-weight: 650; }
+  .rv-src { font-size: var(--step--1); color: var(--muted); }
+
+  /* ---------- live mode (set by the script) ---------- */
+  [data-live] .rv-viewport {
+    overflow: hidden; scroll-snap-type: none;
+    touch-action: pan-y; cursor: grab;
+    -webkit-user-select: none; user-select: none;
+  }
+  [data-live] .rv-viewport.is-dragging { cursor: grabbing; }
+  [data-live] .rv-track { will-change: transform; }
+
+  .rv-controls { display: flex; margin-top: var(--sp-5); }
+  .rv-toggle {
+    display: inline-flex; align-items: center; gap: 8px;
+    min-height: 44px; padding: 0 18px 0 14px;
+    border-radius: var(--r-pill);
+    font: 600 0.9375rem/1 var(--ff-body);
+    color: var(--text);
+    box-shadow: inset 0 0 0 1.5px var(--line);
+    transition: background-color var(--dur-1) ease, color var(--dur-1) ease, box-shadow var(--dur-2) ease;
+  }
+  .rv-toggle svg { width: 18px; height: 18px; fill: currentColor; }
+  .rv-toggle:hover { box-shadow: inset 0 0 0 1.5px var(--text); }
+  .rv-toggle[aria-pressed='true'] { background: var(--text); color: var(--bg); box-shadow: none; }
+
+  @media (max-width: 860px) {
+    .rv-head { grid-template-columns: 1fr; align-items: start; }
+    .rv-head h2 { max-width: 12ch; }
+  }
+  @media (max-width: 560px) {
+    .rating { grid-template-columns: auto 1fr; grid-template-areas: 'num text' 'links links'; gap: var(--sp-5) var(--sp-4); }
+    .rating-text { align-self: center; }
+    .rating-links { display: grid; grid-template-columns: 1fr 1fr; }
+    .rating-links .btn { padding: 0 10px; }
+  }
+</style>
+
+<script>
+  import { gsap, reducedMotion } from '../lib/gsap';
+
+  const rail = document.querySelector<HTMLElement>('[data-rv]');
+  if (rail && !reducedMotion()) startDrift(rail);
+
+  function startDrift(rail: HTMLElement) {
+    const viewport = rail.querySelector<HTMLElement>('[data-rv-viewport]');
+    const track = rail.querySelector<HTMLElement>('[data-rv-track]');
+    const toggle = rail.querySelector<HTMLButtonElement>('[data-rv-toggle]');
+    if (!viewport || !track || !toggle) return;
+
+    const originals = Array.from(track.children) as HTMLElement[];
+    const setX = gsap.quickSetter(track, 'x', 'px') as (v: number) => void;
+    const phone = matchMedia('(max-width: 760px)');
+    const cruise = () => (phone.matches ? 18 : 26); // px per second
+
+    let clones: HTMLElement[] = [];
+    let loopW = 0;     // width of one full set of reviews (the loop period)
+    let x = 0;         // track offset, kept within (-2 loopW, -loopW]; -loopW lines the originals up with the page
+    let speed = 0;     // current drift speed, eased toward cruise or 0
+    let fling = 0;     // release velocity after a drag, px/s
+    let nudge = 0;     // pending keyboard movement, px
+    let paused = false, hovering = false, focused = false, dragging = false, ticking = false;
+
+    const wrap = (v: number) => (loopW ? (((v % loopW) - loopW) % loopW) - loopW : v);
+
+    // Loop copies, hidden from assistive tech and unfocusable: one set before the originals
+    // (so the gutter on the left is never empty) and enough after them to fill any screen.
+    function build() {
+      clones.forEach((c) => c.remove());
+      clones = [];
+      const copySet = () => originals.map((el) => {
+        const c = el.cloneNode(true) as HTMLElement;
+        c.setAttribute('aria-hidden', 'true');
+        c.inert = true;
+        clones.push(c);
+        return c;
+      });
+      track!.prepend(...copySet());
+      track!.append(...copySet());
+      const prev = loopW;
+      const edge = clones[0].offsetLeft; // where a review lines up with the page
+      loopW = originals[0].offsetLeft - edge;
+      const after = Math.max(1, Math.ceil((viewport!.clientWidth - edge) / Math.max(loopW, 1)));
+      for (let i = 1; i < after; i++) track!.append(...copySet());
+      x = prev ? wrap((x / prev) * loopW) : -loopW;
+      setX(x);
+    }
+
+    function tick(_time: number, deltaMs: number) {
+      const dt = Math.min(deltaMs, 64) / 1000;
+      const target = paused || hovering || focused || dragging ? 0 : cruise();
+      speed += (target - speed) * (1 - Math.exp(-dt * 2.5)); // brake and pull away gently
+      if (target === 0 && speed < 0.05) speed = 0;
+      if (!speed && !fling && !nudge && !dragging) return; // parked: nothing to draw
+      if (!dragging) {
+        x -= speed * dt;
+        if (fling) {
+          x += fling * dt;
+          fling *= Math.exp(-dt * 4);
+          if (Math.abs(fling) < 4) fling = 0;
+        }
+        if (nudge) {
+          const step = Math.abs(nudge) < 0.5 ? nudge : nudge * (1 - Math.exp(-dt * 9));
+          x += step;
+          nudge -= step;
+        }
+      }
+      x = wrap(x);
+      setX(x);
+    }
+    const run = (on: boolean) => {
+      if (on === ticking) return;
+      ticking = on;
+      if (on) gsap.ticker.add(tick); else gsap.ticker.remove(tick);
+    };
+
+    // Live mode first (overflow hidden, no snap), so adding copies can't re-snap the row.
+    rail.dataset.live = '';
+    viewport.scrollLeft = 0;
+    build();
+    toggle.hidden = false;
+
+    // If the browser ever scrolls the row itself (find in page), fold that into the drift offset.
+    viewport.addEventListener('scroll', () => {
+      const s = viewport.scrollLeft;
+      if (!s) return;
+      viewport.scrollLeft = 0;
+      x = wrap(x - s);
+      setX(x);
+    });
+
+    // Only spend frames while the rail is on screen.
+    new IntersectionObserver(([e]) => run(e.isIntersecting), { rootMargin: '120px 0px' }).observe(viewport);
+
+    let lastW = viewport.clientWidth;
+    new ResizeObserver(() => {
+      if (viewport.clientWidth === lastW) return;
+      lastW = viewport.clientWidth;
+      build();
+    }).observe(viewport);
+
+    toggle.addEventListener('click', () => {
+      paused = !paused;
+      toggle.setAttribute('aria-pressed', String(paused));
+    });
+
+    // Mouse hover and keyboard focus hold the rail still (a click or tap does not park it).
+    viewport.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') hovering = true; });
+    viewport.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') hovering = false; });
+    viewport.addEventListener('focusin', () => { focused = viewport.matches(':focus-visible'); });
+    viewport.addEventListener('focusout', () => { focused = false; });
+
+    // Arrow keys step to the next or previous review and line it up with the page edge.
+    viewport.addEventListener('keydown', (e) => {
+      if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+      e.preventDefault();
+      focused = true;
+      const stops = originals.map((el) => el.offsetLeft - originals[0].offsetLeft); // 0 … < loopW
+      const at = ((-(x + nudge) % loopW) + loopW) % loopW; // where the rail is heading
+      const target = e.key === 'ArrowRight'
+        ? stops.find((s) => s > at + 1) ?? loopW
+        : [...stops].reverse().find((s) => s < at - 1) ?? stops[stops.length - 1] - loopW;
+      nudge += at - target;
+    });
+
+    // Drag with mouse, pen or a horizontal swipe (vertical swipes still scroll the page).
+    let startX = 0, startPos = 0, lastX = 0, lastT = 0, v = 0;
+    viewport.addEventListener('pointerdown', (e) => {
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
+      dragging = true;
+      fling = 0; nudge = 0; v = 0;
+      startX = lastX = e.clientX; startPos = x; lastT = e.timeStamp;
+      viewport.setPointerCapture(e.pointerId);
+      viewport.classList.add('is-dragging');
+    });
+    viewport.addEventListener('pointermove', (e) => {
+      if (!dragging) return;
+      x = startPos + (e.clientX - startX);
+      const dt = Math.max(e.timeStamp - lastT, 1) / 1000;
+      v = v * 0.6 + ((e.clientX - lastX) / dt) * 0.4;
+      lastX = e.clientX; lastT = e.timeStamp;
+    });
+    const release = (e: PointerEvent) => {
+      if (!dragging) return;
+      dragging = false;
+      // A cancelled pointer means the browser took over (vertical page scroll): no fling.
+      fling = e.type === 'pointerup' && e.timeStamp - lastT < 80 ? Math.max(-1800, Math.min(1800, v)) : 0;
+      viewport.classList.remove('is-dragging');
+      if (viewport.hasPointerCapture(e.pointerId)) viewport.releasePointerCapture(e.pointerId);
+    };
+    viewport.addEventListener('pointerup', release);
+    viewport.addEventListener('pointercancel', release);
+  }
+</script>

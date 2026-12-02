@@ -90,6 +90,8 @@ import { fmtHour } from '../lib/hours';
     .visit-grid { grid-template-columns: 1fr; }
     .where { order: -1; }
   }
+  /* Phones: two equal full-width buttons instead of a ragged wrap. */
+  @media (max-width: 480px) { .where-ctas { display: grid; } }
 </style>
 
 <script>

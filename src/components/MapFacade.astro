@@ -1,12 +1,34 @@
 ---
-/** OWNER: A6 (lead wrote the first version as part of the Visit reference section). */
+/**
+ * Map facade. OWNER: A6.
+ * Google Maps is heavy and steals touch scrolling, so the page ships a drawn street sketch
+ * and loads the real iframe only when the visitor taps it. data-lenis-prevent lets the
+ * map pan and zoom without the smooth scroller grabbing the wheel.
+ */
 import { business } from '../data/business';
 ---
 <div class="map-facade" data-map-facade data-lenis-prevent>
   <button type="button" class="map-load" data-map-load>
-    <span class="map-pin" aria-hidden="true"></span>
-    <span class="map-label">Show map</span>
-    <span class="map-hint">Loads Google Maps</span>
+    <svg class="map-art" viewBox="0 0 1200 340" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+      <g class="blocks">
+        <rect x="70" y="24" width="170" height="92" rx="10" /><rect x="268" y="24" width="210" height="92" rx="10" />
+        <rect x="720" y="20" width="180" height="96" rx="10" /><rect x="928" y="20" width="230" height="78" rx="10" />
+        <rect x="40" y="270" width="250" height="60" rx="10" /><rect x="330" y="282" width="170" height="52" rx="10" />
+        <rect x="700" y="262" width="200" height="70" rx="10" /><rect x="944" y="250" width="200" height="82" rx="10" />
+      </g>
+      <g class="roads">
+        <path d="M250 -10 L300 360" /><path d="M500 -10 L455 360" /><path d="M905 -10 L930 360" />
+        <path d="M-10 132 L560 150" /><path d="M690 146 L1210 120" />
+      </g>
+      <path class="main-road" d="M-20 216 C 260 184 420 246 640 206 S 1000 168 1220 196" />
+      <path class="main-road-line" d="M-20 216 C 260 184 420 246 640 206 S 1000 168 1220 196" />
+    </svg>
+
+    <span class="map-pin" aria-hidden="true"><span class="map-tag">{business.shortName}</span></span>
+    <span class="map-cta">
+      <span class="map-label">Show map</span>
+      <span class="map-hint">Loads Google Maps</span>
+    </span>
   </button>
   <template data-map-template>
     <iframe title={`Map: ${business.name}, Gupteshwar Road, Jabalpur`} loading="lazy" referrerpolicy="no-referrer-when-downgrade" src={business.links.mapEmbed}></iframe>
@@ -15,17 +37,63 @@ import { business } from '../data/business';
 
 <style>
   .map-facade {
-    position: relative; height: 340px; border-radius: var(--r-panel); overflow: hidden;
-    background:
-      repeating-linear-gradient(0deg, transparent 0 38px, color-mix(in srgb, var(--line) 70%, transparent) 38px 39px),
-      repeating-linear-gradient(90deg, transparent 0 38px, color-mix(in srgb, var(--line) 70%, transparent) 38px 39px),
-      var(--surface);
+    position: relative; height: clamp(260px, 30vw, 360px);
+    border-radius: var(--r-panel); overflow: hidden;
+    background: var(--bg-2);
     box-shadow: inset 0 0 0 1px var(--line);
   }
-  .map-load { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 6px; width: 100%; }
-  .map-pin { width: 22px; height: 22px; border-radius: 50% 50% 50% 0; transform: rotate(-45deg); background: var(--red-600); box-shadow: 0 0 0 6px color-mix(in srgb, var(--red-600) 22%, transparent); margin-bottom: 8px; }
-  .map-label { font: 700 var(--step-1)/1.2 var(--ff-body); }
-  .map-hint { font-size: var(--step--1); color: var(--muted); }
+  .map-load { position: absolute; inset: 0; width: 100%; display: block; border-radius: inherit; }
+  .map-load:focus-visible { outline-offset: -4px; }
+
+  /* The sketch: quiet blocks, lighter streets, the main road a touch wider with a centre line. */
+  .map-art { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .blocks rect { fill: color-mix(in srgb, var(--surface) 70%, var(--bg-2)); }
+  .roads path, .main-road { fill: none; stroke: color-mix(in srgb, var(--text) 9%, var(--bg-2)); stroke-linecap: round; }
+  .roads path { stroke-width: 14; }
+  .main-road { stroke-width: 30; }
+  .main-road-line { fill: none; stroke: var(--line); stroke-width: 2; stroke-dasharray: 14 12; }
+
+  /* Pin sits on the main road; the tag names the place. */
+  .map-pin {
+    position: absolute; left: 50%; top: 58%;
+    width: 26px; height: 26px; margin: -30px 0 0 -13px;
+    border-radius: 50% 50% 50% 0; transform: rotate(-45deg);
+    background: var(--red-600);
+    box-shadow: 0 0 0 7px color-mix(in srgb, var(--red-600) 22%, transparent), 0 10px 18px color-mix(in srgb, var(--graphite-900) 30%, transparent);
+    transition: transform var(--dur-2) var(--ease-out);
+  }
+  .map-pin::after {
+    content: ''; position: absolute; inset: 8px; border-radius: 50%;
+    background: var(--white);
+  }
+  .map-tag {
+    position: absolute; left: 34px; top: -14px; transform: rotate(45deg); transform-origin: 0 50%;
+    padding: 5px 10px; border-radius: var(--r-chip);
+    background: var(--surface); color: var(--text);
+    box-shadow: inset 0 0 0 1px var(--line);
+    font: 650 var(--step--1)/1.2 var(--ff-body); white-space: nowrap;
+  }
+
+  .map-cta {
+    position: absolute; left: 50%; bottom: clamp(16px, 3vw, 28px); transform: translateX(-50%);
+    display: grid; justify-items: center; gap: 6px;
+  }
+  .map-label {
+    display: inline-flex; align-items: center; min-height: 44px; padding: 0 22px;
+    border-radius: var(--r-pill);
+    background: var(--text); color: var(--bg);
+    font: 650 1rem/1 var(--ff-body); font-stretch: 108%;
+    transition: box-shadow var(--dur-2) ease, transform var(--dur-1) var(--ease-out);
+  }
+  .map-hint {
+    font-size: var(--step--1); color: var(--muted);
+    padding: 2px 8px; border-radius: var(--r-chip);
+    background: color-mix(in srgb, var(--bg-2) 80%, transparent);
+  }
+  .map-load:hover .map-label { box-shadow: var(--shadow-lift); }
+  .map-load:hover .map-pin { transform: rotate(-45deg) translate(3px, -3px); }
+  .map-load:active .map-label { transform: scale(0.97); }
+
   .map-facade :global(iframe) { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
 </style>
 
