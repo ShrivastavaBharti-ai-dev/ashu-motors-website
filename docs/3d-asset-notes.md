@@ -239,9 +239,4 @@ For any viewport: `hfov = 2·atan(tan(vfov/2)·aspect)`, and the distance to fit
   - Every texture was decoded and checked by eye (contact sheet).
   - Before/after renders of the plate and the steering emblem confirm the removal.
 - **Validator:** `gltf-transform validate` gives 0 errors and 0 warnings.
-- **Screenshots** (session scratchpad, may be cleaned up): `/private/tmp/claude-501/-Users-harshmishra-Documents-Shivang/1ad463f5-2dd4-4e35-b115-2c72159dc39d/scratchpad/A1/`
-  - `verify/car-hero-15171c.png` (main verification shot), `verify/car-hero-f4f6f8.png`, `verify/car-rear-f4f6f8.png`, `verify/car-plate-15171c.png`, `verify/car-tyre-15171c.png`, `verify/car-tyreR-15171c.png`, `verify/car-side-15171c.png`;
-  - `verify/before-after-plate.png`, `verify/before-after-emblem.png`, `textures-contact-sheet.png`;
-  - `cmp-smooth/sbs-paint.png` (8-bit vs 10-bit normals), `recipe/car-hero-15171c.png` (front wheels straightened);
-  - `framing/desktop-1440x900-fov35-d6-dark.png`, `framing/phone-390x844-fov45-d12.5-dark.png`, `framing/phone-390x844-fov45-d11-light.png`;
-  - `verify/car-report.json` (all numbers above).
+- **Screenshots:** the verification renders (hero shot on dark and light backgrounds, plate, tyres, before/after of the removed logos) were taken during the build and not committed. Re-run `node scripts/compress-car.mjs <CarConcept.glb> public/models/car.glb` and render the model to reproduce them.
