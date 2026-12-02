@@ -485,7 +485,7 @@ export class Sparkles {
       depthWrite: false,
       depthTest: true,
       blending: THREE.AdditiveBlending,
-      uniforms: { uTime: { value: 0 }, uShine: { value: 0 }, uLive: { value: 1 }, uSize: { value: 60 } },
+      uniforms: { uTime: { value: 0 }, uShine: { value: 0 }, uLive: { value: 1 }, uSize: { value: 60 }, uLight: { value: 0 } },
       vertexShader: /* glsl */ `
         attribute float aSeed; uniform float uTime; uniform float uShine; uniform float uLive; uniform float uSize;
         varying float vA;
@@ -500,6 +500,7 @@ export class Sparkles {
           gl_Position.z -= 0.002 * gl_Position.w;
         }`,
       fragmentShader: /* glsl */ `
+        uniform float uLight;
         varying float vA;
         void main() {
           vec2 q = gl_PointCoord - 0.5;
@@ -507,7 +508,12 @@ export class Sparkles {
           float star = max(exp(-abs(q.x) * 48.0) * exp(-abs(q.y) * 5.5), exp(-abs(q.y) * 48.0) * exp(-abs(q.x) * 5.5));
           float core = exp(-r * r * 180.0) + 0.25 * exp(-r * r * 30.0);
           float a = (star * 0.9 + core) * vA;
-          gl_FragColor = vec4(vec3(1.0, 0.97, 0.92) * a, a);
+          // Night bay: additive warm white. Showroom: added light vanishes on the pale bay, so draw
+          // steel rays (as the light-theme glare) with a white-hot centre over normal blending.
+          vec3 steel = vec3(0.357, 0.384, 0.439);
+          float hot = clamp(exp(-r * r * 260.0) * 1.6, 0.0, 1.0);
+          vec4 lit = vec4(mix(steel, vec3(1.0), hot), clamp(a * 1.15, 0.0, 1.0));
+          gl_FragColor = mix(vec4(vec3(1.0, 0.97, 0.92) * a, a), lit, uLight);
         }`,
     });
     this.points = new THREE.Points(geo, this.mat);
@@ -515,7 +521,12 @@ export class Sparkles {
     this.points.frustumCulled = false;
   }
 
-  setSize(px: number): void { this.mat.uniforms.uSize.value = px; }
+  setSize(px: number): void { this.mat.uniforms.uSize.value = px * (this.mat.uniforms.uLight.value ? 1.2 : 1); }
+
+  setTheme(light: boolean): void {
+    this.mat.uniforms.uLight.value = light ? 1 : 0;
+    this.mat.blending = light ? THREE.NormalBlending : THREE.AdditiveBlending;
+  }
 
   update(time: number, shine: number, live: number): boolean {
     const u = this.mat.uniforms;

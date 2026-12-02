@@ -18,11 +18,12 @@ import './stage-ui.css';
 
 const wide = await getImage({ src: p0Wide, format: 'avif', width: 1920 });
 const tall = await getImage({ src: p0Tall, format: 'avif', width: 1080 });
-// Shiny end-state posters, used by the lite/no-3D path (hero.client.ts swaps them in).
+// Shiny end-state posters for the lite/no-3D path (hero.client.ts fades them in from the rinse stage).
 const wideP1 = await getImage({ src: p1Wide, format: 'avif', width: 1920 });
 const tallP1 = await getImage({ src: p1Tall, format: 'avif', width: 1080 });
 
-const h1Words = ['Car', 'wash', '&', 'servicing', 'in', 'Madan', 'Mahal,', 'Jabalpur'];
+// "Madan Mahal," is one unit so the place name never splits across lines.
+const h1Words = ['Car', 'wash', '&', 'servicing', 'in', 'Madan Mahal,', 'Jabalpur'];
 const bookMsg = 'Hi Ashu Motors, I would like to book a car wash.';
 ---
 <section class="hero" id="top" aria-labelledby="hero-title" data-hero>
@@ -46,7 +47,7 @@ const bookMsg = 'Hi Ashu Motors, I would like to book a car wash.';
       <div class="wrap hero-foot">
         <div class="hero-copy">
           <p class="hero-sub" data-intro style="--j:0">{business.name}, Gupteshwar Road. Drive in, or we pick up your car from home.</p>
-          <ul class="chips" data-intro style="--j:1" aria-label="Quick facts">
+          <ul class="chips" data-intro style="--j:1" aria-label="Quick facts" tabindex="0" data-chips>
             {heroChips.map((c) => <li class="chip">{c}</li>)}
           </ul>
           <div class="ctas" data-intro style="--j:2">
@@ -81,7 +82,9 @@ const bookMsg = 'Hi Ashu Motors, I would like to book a car wash.';
 <style>
   /* The sticky header overlays the stage (stage padding-top reserves its height). */
   .hero { position: relative; margin-top: calc(-1 * var(--header-h)); }
-  .hero-track { position: relative; height: 300svh; }
+  .hero-track { position: relative; }
+  /* The tall scroll track only exists with JS (it drives the wash cycle); without JS the hero is one screen. */
+  :global(.js) .hero-track { height: 300svh; }
   .hero-stage {
     position: sticky; top: 0;
     height: 100svh; min-height: 560px;
@@ -97,10 +100,13 @@ const bookMsg = 'Hi Ashu Motors, I would like to book a car wash.';
   .hero-canvas { opacity: 0; transition: opacity 700ms var(--ease-out); }
   :global(.hero.is-3d) .hero-canvas { opacity: 1; }
   :global(.hero.is-3d) .hero-poster { opacity: 0; transition: opacity 700ms var(--ease-out) 150ms; }
+  /* No-3D path: the clean poster copy (added by hero.client.ts) fades in over the dusty one at the rinse stage. */
+  .hero-poster--clean { opacity: 0; transition: opacity 700ms var(--ease-out); }
+  :global(.hero.is-clean:not(.is-3d)) .hero-poster--clean { opacity: 1; }
 
   .hero-head, .hero-foot { position: relative; z-index: var(--z-content); }
   /* Narrow measure: the H1 keeps the left column so the car owns the right half (no text over the car). */
-  .hero-h1 { font-size: clamp(2.375rem, 0.9rem + 4.4vw, 5.5rem); max-width: 10.5ch; }
+  .hero-h1 { font-size: clamp(2.375rem, 0.9rem + 4.4vw, 5.5rem); max-width: 11ch; }
   .hero-h1 .w { display: inline-block; padding-right: 0.06em; }
 
   .hero-foot { grid-row: 3; display: flex; align-items: flex-end; justify-content: space-between; gap: var(--sp-6); }
@@ -122,13 +128,16 @@ const bookMsg = 'Hi Ashu Motors, I would like to book a car wash.';
   .paints button { width: 44px; height: 44px; display: grid; place-items: center; border-radius: 50%; }
   .paints button::before { content: ''; width: 24px; height: 24px; border-radius: 50%; background: var(--swatch); box-shadow: inset 0 0 0 1.5px rgb(255 255 255 / 0.35), 0 0 0 1px var(--line); }
 
-  /* Load moment: pure CSS so the H1 paints without waiting for JS (LCP). */
+  /* Load moment: pure CSS so the H1 paints without waiting for JS. (The LCP element is the
+     full-bleed poster image, so it stays tiny, fetchpriority=high and early in the HTML.) */
   :global(.js) .hero-h1 .w { animation: word-in 1.1s var(--ease-out) both; animation-delay: calc(var(--i) * 75ms + 80ms); }
   :global(.js) [data-intro] { animation: rise-in 0.8s var(--ease-out) both; animation-delay: calc(480ms + var(--j, 0) * 80ms); }
   @keyframes word-in { from { opacity: 0; transform: translateY(42%) rotate(3deg); filter: blur(10px); } }
   @keyframes rise-in { from { opacity: 0; transform: translateY(18px); } }
 
-  @media (max-width: 900px) {
+  /* Compact stage pill on narrow screens, and on 4:3 or squarer ones (1024x768, older iPads in
+     landscape), where the full step list would cover the car. Keep in step with stage-ui.css. */
+  @media (max-width: 900px), (max-aspect-ratio: 4/3) {
     .hero-foot { flex-direction: column; align-items: stretch; }
     .hero-side { position: absolute; right: var(--gutter); bottom: calc(100% + 12px); justify-items: end; }
     .stages { min-width: 0; }
@@ -136,16 +145,15 @@ const bookMsg = 'Hi Ashu Motors, I would like to book a car wash.';
     .stage-text { display: none; }
   }
   @media (max-width: 760px) {
-    .hero-track { height: 150svh; }
+    :global(.js) .hero-track { height: 150svh; }
     .hero-stage { min-height: 520px; padding-bottom: calc(96px + var(--strip-h) + env(safe-area-inset-bottom)); }
     /* The phone dock already carries Call / WhatsApp / Directions right below. */
     .ctas { display: none; }
     .hero-poster img { object-position: 50% 45%; }
-    .hero-sub { font-size: 1rem; }
     .chips { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-inline: calc(-1 * var(--gutter)); padding-inline: var(--gutter); }
     .chip { white-space: nowrap; }
   }
-  @media (prefers-reduced-motion: reduce) { .hero-track { height: auto; } .hero-stage { position: relative; } }
+  @media (prefers-reduced-motion: reduce) { :global(.js) .hero-track { height: auto; } .hero-stage { position: relative; } }
 </style>
 
 <script>
@@ -154,4 +162,12 @@ const bookMsg = 'Hi Ashu Motors, I would like to book a car wash.';
   import './stage-ui.client';
   const track = document.querySelector<HTMLElement>('[data-hero-track]');
   if (track) initHeroTimeline(track);
+  // The quick-facts row scrolls sideways on phones: it is a keyboard stop only while it overflows.
+  const chips = document.querySelector<HTMLElement>('[data-chips]');
+  if (chips) {
+    new ResizeObserver(() => {
+      if (chips.scrollWidth > chips.clientWidth + 1) chips.tabIndex = 0;
+      else chips.removeAttribute('tabindex');
+    }).observe(chips);
+  }
 </script>

@@ -149,20 +149,28 @@ const ticks = Array.from({ length: 21 }, (_, i) => {
     let graceTimer = 0;
     let stallTimer = 0;
 
-    /** Centre the gauge in the free band between the H1 and the hero copy. False when there is no room. */
+    /** Centre the gauge in the free band above the hero copy, clear of the H1. False when there is no room. */
     const place = (): boolean => {
       const box = el.parentElement?.getBoundingClientRect();
       if (!box || box.height === 0) return false;
       const h1 = document.querySelector('.hero-h1')?.getBoundingClientRect();
+      const head = document.querySelector('.hero-head')?.getBoundingClientRect();
       const below = ['.hero-copy', '.hero-side']
         .map((s) => document.querySelector(s)?.getBoundingClientRect())
         .filter((r): r is DOMRect => !!r && r.height > 0);
       const phoneLayout = matchMedia('(max-width: 900px)').matches;
-      const top = (h1 ? h1.bottom : box.top + box.height * 0.3) + GAP;
-      const bottom = Math.min(box.bottom, ...below.map((r) => r.top)) - GAP;
-      const size = Math.min(phoneLayout ? 184 : 216, bottom - top);
-      if (size < 132) return false;
       const x = phoneLayout ? box.width / 2 : box.width * 0.68;
+      const bottom = Math.min(box.bottom, ...below.map((r) => r.top)) - GAP;
+      const fit = (from: number) => Math.min(phoneLayout ? 184 : 216, bottom - from);
+      // Phones: the gauge sits under the H1. Desktop: it sits over the car, right of the H1, so it
+      // may start level with the top of the hero content when it clears the H1 sideways.
+      let top = (h1 ? h1.bottom : box.top + box.height * 0.3) + GAP;
+      if (!phoneLayout && h1 && head) {
+        const high = head.top + GAP;
+        if (box.left + x - fit(high) / 2 > h1.right + GAP) top = high;
+      }
+      const size = fit(top);
+      if (size < 132) return false;
       el.style.setProperty('--speedo-size', `${Math.round(size)}px`);
       el.style.setProperty('--speedo-x', `${Math.round(x)}px`);
       el.style.setProperty('--speedo-y', `${Math.round((top + bottom) / 2 - box.top)}px`);

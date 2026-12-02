@@ -97,6 +97,7 @@ export async function createHeroScene(o: SceneOptions): Promise<HeroScene> {
     bubbles.setTheme(light);
     gantry.setTheme(light);
     floor.setTheme(light);
+    sparkles.setTheme(light);
   };
   applyTheme(theme);
 
@@ -156,7 +157,10 @@ export async function createHeroScene(o: SceneOptions): Promise<HeroScene> {
     const bufH = renderer.getDrawingBufferSize(_size).y;
     gantry.setPixelScale(camera.projectionMatrix.elements[5] * bufH * 0.5);
     sparkles.setSize(Math.min(140, Math.max(36, bufH * 0.075)));
-    return bubblesOn || gantryOn || live > 0.001;
+    // Rising bubbles and spray keep moving while the visitor scrolls, then hold still once the
+    // page has been idle for 5 s (no endless loop over the hero, WCAG 2.2.2). Any change wakes them.
+    const settled = !poster && time - lastChange > 5;
+    return ((bubblesOn || gantryOn) && !settled) || live > 0.001;
   };
   const _size = new THREE.Vector2();
 
