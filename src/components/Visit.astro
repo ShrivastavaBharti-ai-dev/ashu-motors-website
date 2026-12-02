@@ -4,6 +4,7 @@
  * REFERENCE SECTION (lead): shows the quality bar for every other section —
  * semantic HTML, tokens only, server-rendered facts from business.ts, small client
  * enhancement after load, both themes, 375px first.
+ * Behaviour: Visit.client.ts (bundled with the other below-the-fold sections, see sections.client.ts).
  */
 import Icon from './Icon.astro';
 import MapFacade from './MapFacade.astro';
@@ -93,13 +94,3 @@ import { fmtHour } from '../lib/hours';
   /* Phones: two equal full-width buttons instead of a ragged wrap. */
   @media (max-width: 480px) { .where-ctas { display: grid; } }
 </style>
-
-<script>
-  import { openStatus } from '../lib/hours';
-  const s = openStatus();
-  document.querySelector(`.hours tr[data-d="${s.day}"]`)?.classList.add('today');
-  const status = document.querySelector<HTMLElement>('[data-visit-status]');
-  const label = document.querySelector<HTMLElement>('[data-visit-status-label]');
-  if (status) status.dataset.state = s.open ? 'open' : 'closed';
-  if (label) label.textContent = s.label;
-</script>
