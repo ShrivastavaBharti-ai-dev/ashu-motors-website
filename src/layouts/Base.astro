@@ -30,7 +30,8 @@ const ogImage = `${SITE_URL}og.jpg`;
   <title>{seo.title}</title>
   <meta name="description" content={seo.description}>
   <link rel="canonical" href={SITE_URL}>
-  <link rel="icon" href="/icon-192.png" type="image/png">
+  <!-- A 1.4 KB favicon: browsers fetch it during load, so it should not compete with the hero. -->
+  <link rel="icon" href="/favicon-48.png" type="image/png" sizes="48x48">
   <link rel="apple-touch-icon" href="/icon-192.png">
   <link rel="manifest" href="/manifest.webmanifest">
 
@@ -47,8 +48,8 @@ const ogImage = `${SITE_URL}og.jpg`;
   <script type="application/ld+json" set:html={JSON.stringify(jsonLdBusiness())} />
   <script type="application/ld+json" set:html={JSON.stringify(jsonLdFaq())} />
 
-  <Font cssVariable="--font-display" preload={[{ subset: 'latin' }]} />
-  <Font cssVariable="--font-body" preload={[{ subset: 'latin' }]} />
+  <Font cssVariable="--font-display" preload />
+  <Font cssVariable="--font-body" preload />
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>

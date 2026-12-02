@@ -188,6 +188,7 @@ const phoneAt = first.text.indexOf(business.phoneDisplay);
             glow={0.45}
             speed={2.4}
             delay={3.2}
+            trigger="view"
             shineWidth={34}
           />
           <span class="pickup-call-num">{business.phoneDisplay}</span>
@@ -210,7 +211,8 @@ const phoneAt = first.text.indexOf(business.phoneDisplay);
   /* ---- head ---- */
   .pickup-head { display: grid; gap: var(--sp-3); justify-items: start; }
   .pickup-pill .pulse-dot { color: var(--red-600); }
-  :global(.js) .pickup-pill .pulse-dot { animation-name: pickup-ping; }
+  :global(.js) .pickup-pill .pulse-dot { animation-name: pickup-ping; animation-play-state: paused; }
+  [data-seen] .pickup-pill .pulse-dot { animation-play-state: running; }
   @keyframes pickup-ping {
     0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--red-600) 60%, transparent); }
     70%, 100% { box-shadow: 0 0 0 9px transparent; }
@@ -367,7 +369,7 @@ const phoneAt = first.text.indexOf(business.phoneDisplay);
 </style>
 
 <script>
-  import { gsap, ScrollTrigger } from '../lib/gsap';
+  import { gsap, ScrollTrigger, loadRoutePlugins } from '../lib/gsap';
 
   const STEP_AT = [0, 0.12, 0.4, 0.64]; // progress where steps 1-4 begin
   const RINSE = 0.1; // share of the scroll the rinse sweep takes
@@ -483,5 +485,21 @@ const phoneAt = first.text.indexOf(business.phoneDisplay);
   }
 
   const root = document.querySelector<HTMLElement>('[data-pickup]');
-  if (root) initPickup(root);
+  if (root) {
+    // The route plugins (MotionPath, DrawSVG) load when the section is about a screen away,
+    // then the scrub is built; until then the server-rendered end state shows.
+    const near = new IntersectionObserver(([e]) => {
+      if (!e.isIntersecting) return;
+      near.disconnect();
+      loadRoutePlugins().then(() => initPickup(root));
+    }, { rootMargin: '100% 0px' });
+    near.observe(root);
+    // The "Now in Jabalpur" dot pulses a few times when the section comes into view, not before.
+    const seen = new IntersectionObserver(([e]) => {
+      if (!e.isIntersecting) return;
+      seen.disconnect();
+      root.dataset.seen = '';
+    }, { threshold: 0.25 });
+    seen.observe(root);
+  }
 </script>
