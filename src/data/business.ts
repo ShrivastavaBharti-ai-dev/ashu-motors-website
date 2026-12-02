@@ -218,7 +218,6 @@ export const credits = {
   carChanges: 'modified (logos removed, plate replaced, compressed)',
   carSource: 'Khronos glTF Sample Assets',
   carUrl: 'https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/CarConcept',
-  photos: 'Photos: Unsplash.',
 };
 
 export function jsonLdBusiness() {
