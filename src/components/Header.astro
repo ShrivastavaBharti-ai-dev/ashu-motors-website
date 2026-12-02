@@ -7,7 +7,7 @@ import { business } from '../data/business';
 ---
 <a class="strip" href={business.links.tel}>
   <span class="pulse-dot pulse-dot--red" aria-hidden="true"></span>
-  <span><b>Too busy to come? We’ll come to you.</b> Call {business.phoneDisplay} for doorstep pickup and drop.</span>
+  <span><b class="strip-lead">Too busy to come? We’ll come to you.</b> Call {business.phoneDisplay} for doorstep pickup and drop.</span>
 </a>
 
 <header class="top">
@@ -56,6 +56,7 @@ import { business } from '../data/business';
     .top-row { height: 58px; }
     .logo :global(img) { height: 30px; }
   }
+  @media (max-width: 600px) { .strip-lead { display: none; } }
   @media (max-width: 380px) { .open-pill { font-size: 0.8125rem; padding: 5px 10px; } }
 </style>
 

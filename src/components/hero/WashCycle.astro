@@ -79,14 +79,15 @@ const bookMsg = 'Hi Ashu Motors, I would like to book a car wash.';
 </section>
 
 <style>
-  .hero { position: relative; }
+  /* The sticky header overlays the stage (stage padding-top reserves its height). */
+  .hero { position: relative; margin-top: calc(-1 * var(--header-h)); }
   .hero-track { position: relative; height: 300svh; }
   .hero-stage {
     position: sticky; top: 0;
     height: 100svh; min-height: 560px;
     display: grid; grid-template-rows: auto 1fr auto;
     padding-top: calc(var(--header-h) + clamp(12px, 4vh, 40px));
-    padding-bottom: clamp(20px, 4vh, 40px);
+    padding-bottom: calc(clamp(20px, 4vh, 40px) + var(--strip-h));
     overflow: hidden; isolation: isolate;
     background: var(--stage-bg);
   }
@@ -134,13 +135,15 @@ const bookMsg = 'Hi Ashu Motors, I would like to book a car wash.';
     .stage-text { display: none; }
   }
   @media (max-width: 760px) {
+    .hero { margin-top: -58px; }
     .hero-track { height: 150svh; }
-    .hero-stage { min-height: 520px; padding-bottom: 16px; }
+    .hero-stage { min-height: 520px; padding-bottom: calc(96px + var(--strip-h) + env(safe-area-inset-bottom)); }
+    /* The phone dock already carries Call / WhatsApp / Directions right below. */
+    .ctas { display: none; }
     .hero-poster img { object-position: 50% 45%; }
     .hero-sub { font-size: 1rem; }
     .chips { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-inline: calc(-1 * var(--gutter)); padding-inline: var(--gutter); }
     .chip { white-space: nowrap; }
-    .ctas .btn { flex: 1 1 0; min-width: 0; padding: 0 14px; }
   }
   @media (prefers-reduced-motion: reduce) { .hero-track { height: auto; } .hero-stage { position: relative; } }
 </style>

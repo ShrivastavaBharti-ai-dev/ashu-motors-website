@@ -27,6 +27,9 @@
 </style>
 
 <script>
+  declare global {
+    interface Window { __ashuThemeSwap?: (apply: () => void, origin: HTMLElement) => void }
+  }
   const KEY = 'ashu-theme';
   const root = document.documentElement;
   const btn = document.querySelector<HTMLButtonElement>('[data-theme-toggle]');
@@ -41,7 +44,12 @@
     window.dispatchEvent(new CustomEvent('ashu:theme', { detail: { theme } }));
   };
   sync();
-  btn?.addEventListener('click', () => apply(root.dataset.theme === 'light' ? 'dark' : 'light'));
+  btn?.addEventListener('click', () => {
+    const next = root.dataset.theme === 'light' ? 'dark' : 'light';
+    // Optional animated swap (theme-transition.client.ts, A3). Falls back to an instant swap.
+    const swap = window.__ashuThemeSwap;
+    if (swap && btn) swap(() => apply(next), btn); else apply(next);
+  });
   // Follow the system only while the visitor has not chosen.
   matchMedia('(prefers-color-scheme: light)').addEventListener('change', (e) => {
     let saved: string | null = null;

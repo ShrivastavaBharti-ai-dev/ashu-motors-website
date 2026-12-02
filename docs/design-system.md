@@ -160,3 +160,16 @@ Before you say you're done:
 | 12 | Dock | — |
 
 Backgrounds: sections sit on `--bg`. Use `--bg-2` or `--surface` bands sparingly, for rhythm, not for every section.
+
+## 10. Tooling, ports and hooks
+- **Screenshots:** `node scripts/shot.mjs --url http://127.0.0.1:<port>/ --out <file>.png --w 1440 --h 900 --theme dark|light`.
+  - Phone: `--mobile 1 --w 390 --h 844`.
+  - Also: `--selector '#pickup'`, `--scroll 0,900,1800`, `--interact 1` (wakes the lazy 3D), `--reduced 1`, `--full 1`.
+  - It prints console errors; then open the PNG and look at it. WebGL works headless (SwiftShader, CPU), so fps there is not representative; judge performance by draw calls and triangle counts.
+- **Dev ports, one per agent:** A2 4402, A3 4403, A4 4404, A5 4405, A6 4406. The lead's preview is 4321. Run `npx astro dev --port <port> --host 127.0.0.1` in the background, and stop it when you finish.
+- **Worktrees:** a fresh worktree has no `node_modules`; run `npm ci --no-audit --no-fund` first.
+- **Theme swap hook:** if `window.__ashuThemeSwap(apply, originEl)` is defined, ThemeToggle calls it instead of switching instantly.
+  - A3 can wrap `apply()` in `document.startViewTransition` for a headlight-beam reveal from the toggle.
+  - It must call `apply()` exactly once. Under reduced motion, or when `startViewTransition` is unavailable, call `apply()` directly.
+- **Hero on phones:** the hero CTAs are hidden at 760px and below, because the dock carries Call, WhatsApp and Directions right below.
+- **`--strip-h`** reserves the pickup strip's height at scroll 0.

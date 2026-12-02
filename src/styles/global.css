@@ -17,6 +17,7 @@ body {
   transition: background-color var(--dur-2) ease, color var(--dur-2) ease;
 }
 img, svg, canvas, video { display: block; max-width: 100%; }
+[hidden] { display: none !important; }
 a { color: inherit; }
 button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
 :focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; border-radius: 6px; }
