@@ -96,7 +96,8 @@ Keep each restrained.
 | `ashu:paint` | `{hex,id}` | stage UI (swatches) | 3D scene |
 | `ashu:3d-progress` | `{progress:0..1}` | 3D loader | Speedo |
 | `ashu:3d-ready` | – | 3D loader | Speedo, swatches (unhide), hero (`.hero.is-3d`) |
-| `ashu:3d-failed` | `{reason}` | 3D loader | Speedo (hide), poster stays |
+| `ashu:3d-failed` | `{reason}` | 3D loader | Speedo (hide), posters follow the stages |
+| `ashu:vehicle` | `{id}` | PriceMenu (vehicle selector) | BookingBuilder (same vehicle) |
 
 **`window.__ashuHero`** (`heroState`) holds `p`, `stage`, `foam`, `sweep`, `shine`, `paint`, `theme`.
 - The scene reads it every frame and may lerp toward it for extra smoothness.

@@ -58,6 +58,8 @@ declare global {
     'ashu:3d-ready': CustomEvent<void>;
     'ashu:3d-failed': CustomEvent<{ reason: string }>;
     'ashu:motion-ready': CustomEvent<void>;
+    /** price menu vehicle choice, followed by the booking builder */
+    'ashu:vehicle': CustomEvent<{ id: string }>;
   }
 }
 

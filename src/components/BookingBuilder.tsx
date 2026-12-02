@@ -7,12 +7,12 @@
  * the "Send on WhatsApp" link simply opens wa.me with the message filled in.
  * Styles live in Booking.astro (scoped under .booking).
  */
-import { useEffect, useId, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import ClickSpark from './reactbits/ClickSpark';
 import { business, hours, services, vehicles, type Vehicle } from '../data/business';
 import { bookingMessage, waLink } from '../lib/whatsapp';
 import { fmtHour } from '../lib/hours';
-import { DAY_CHOICES, dayOptions, genericSlots, messageDay, slotsFor, type DayId, type SlotId } from '../lib/slots';
+import { DAY_CHOICES, SLOT_CHOICES, dayOptions, genericSlots, messageDay, slotsFor, type DayId, type SlotId } from '../lib/slots';
 
 const WA_ICON =
   'M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm4.5 12.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.3-.4.8-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6.5-.1 1.5-.6 1.7-1.2s.2-1.1.2-1.2-.2-.2-.4-.3Z';
@@ -42,6 +42,46 @@ export default function BookingBuilder() {
   const [area, setArea] = useState('');
   const [now, setNow] = useState<Date | null>(null);
   const [splash, setSplash] = useState<string[]>([]);
+  const formRef = useRef<HTMLFormElement>(null);
+  const name = (group: string) => `${uid}-${group}`;
+
+  /** A vehicle chosen elsewhere (the price menu): take it, and a service that suits it. */
+  const adoptVehicle = (id: string) => {
+    const v = vehicles.find((x) => x.id === id)?.id;
+    if (!v) return;
+    setVehicle(v);
+    setServiceId((cur) =>
+      services.find((s) => s.id === cur)?.vehicles.includes(v) ? cur : (services.find((s) => s.vehicles.includes(v))?.id ?? cur),
+    );
+  };
+
+  // Taps made before this island hydrated are still in the DOM (hydration keeps the checked
+  // state): adopt them before the first re-render would reset them to the defaults.
+  // Otherwise start from the vehicle picked in the price menu, and follow later changes there.
+  useEffect(() => {
+    const form = formRef.current;
+    if (!form) return;
+    const picked = (group: string) =>
+      [...form.querySelectorAll<HTMLInputElement>('input[type="radio"]')].find((r) => r.name === name(group) && r.checked)?.value;
+    const sid = picked('service');
+    if (sid && services.some((s) => s.id === sid)) setServiceId(sid);
+    const vid = picked('vehicle');
+    const menuVehicle = document.querySelector<HTMLInputElement>('input[name="pm-vehicle"]:checked')?.value;
+    if (vid && vid !== services[0].vehicles[0]) adoptVehicle(vid);
+    else if (menuVehicle && (!sid || sid === services[0].id)) adoptVehicle(menuVehicle);
+    const did = picked('day');
+    if (did && DAY_CHOICES.some((d) => d.id === did)) setDayId(did as DayId);
+    const tid = picked('slot');
+    if (tid && SLOT_CHOICES.some((t) => t.id === tid)) setSlotId(tid as SlotId);
+    const pick = picked('pickup');
+    if (pick) setPickup(pick === 'yes');
+    const typed = form.querySelector<HTMLInputElement>('input[name="area"]')?.value;
+    if (typed) setArea(typed);
+
+    const onVehicle = (e: WindowEventMap['ashu:vehicle']) => adoptVehicle(e.detail.id);
+    window.addEventListener('ashu:vehicle', onVehicle);
+    return () => window.removeEventListener('ashu:vehicle', onVehicle);
+  }, []);
 
   // Time-dependent parts only after mount; refresh each minute and when the tab comes back.
   useEffect(() => {
@@ -88,11 +128,19 @@ export default function BookingBuilder() {
   });
   const href = waLink(message);
 
-  const name = (group: string) => `${uid}-${group}`;
   const shortHours = day && day.hours.closes < USUAL_CLOSE ? day : undefined;
 
   return (
-    <form className="bb" aria-label="Booking details" onSubmit={(e) => e.preventDefault()}>
+    <form
+      className="bb"
+      aria-label="Booking details"
+      ref={formRef}
+      onSubmit={(e) => {
+        // Enter (or "Send" on a phone keyboard) in the area field opens the same WhatsApp message.
+        e.preventDefault();
+        window.open(href, '_blank', 'noopener');
+      }}
+    >
       <div className="bb-fields">
         <fieldset className="bb-set">
           <legend className="bb-legend">Service</legend>
@@ -210,6 +258,7 @@ export default function BookingBuilder() {
                 type="text"
                 name="area"
                 autoComplete="address-level3"
+                enterKeyHint="send"
                 maxLength={80}
                 value={area}
                 onChange={(e) => setArea(e.target.value)}

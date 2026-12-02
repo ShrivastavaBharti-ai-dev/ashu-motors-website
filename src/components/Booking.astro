@@ -12,7 +12,8 @@ import BookingBuilder from './BookingBuilder';
       <h2 id="book-title" class="display chrome">Book in a minute</h2>
       <p>Pick a service and a time. We confirm on WhatsApp.</p>
     </div>
-    <BookingBuilder client:visible />
+    <!-- Hydrate a little before it scrolls into view, so early taps are live sooner. -->
+    <BookingBuilder client:visible={{ rootMargin: '600px' }} />
   </div>
 </section>
 

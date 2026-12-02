@@ -31,8 +31,14 @@ function price(s: Service, v: Vehicle): number | null {
   return typeof p === 'number' ? p : null;
 }
 
-/** Wording used inside the WhatsApp message ("book a fleet plan", not "book a fleet plans"). */
-const bookAs: Partial<Record<string, string>> = { fleet: 'fleet plan' };
+/** Wording used inside the WhatsApp message ("book a car service", not "book a car servicing"). */
+const bookAs: Partial<Record<string, string>> = {
+  servicing: 'car service',
+  denting: 'dent and scratch repair',
+  fleet: 'fleet plan',
+};
+/** Fleet plans are for any vehicle, and "a bike wash for my bike" says bike twice: no vehicle in those messages. */
+const namesVehicle = (s: Service): boolean => s.id !== 'fleet' && !s.vehicles.every((v) => v === 'bike');
 
 /* ---------- icons (adapted from the original site's service icons) ---------- */
 const svc: Record<string, ReactNode> = {
@@ -155,7 +161,12 @@ export default function PriceMenu({ children }: { children?: ReactNode }) {
                 name="pm-vehicle"
                 value={v.id}
                 defaultChecked={v.id === 'hatchback'}
-                onChange={(e) => e.currentTarget.checked && setVehicle(v.id)}
+                onChange={(e) => {
+                  if (!e.currentTarget.checked) return;
+                  setVehicle(v.id);
+                  // The booking builder below picks up the same vehicle.
+                  window.dispatchEvent(new CustomEvent('ashu:vehicle', { detail: { id: v.id } }));
+                }}
               />
               <span className="pm-opt-face">
                 <svg className="pm-opt-ico" viewBox="0 0 32 20" aria-hidden="true" focusable="false">{veh[v.id]}</svg>
@@ -173,7 +184,7 @@ export default function PriceMenu({ children }: { children?: ReactNode }) {
           const on = s.vehicles.includes(vehicle);
           const g = GLARE[kind];
           const p = price(s, vehicle);
-          const msg = serviceMessage(bookAs[s.id] ?? s.name, kind === 'fleet' ? undefined : label);
+          const msg = serviceMessage(bookAs[s.id] ?? s.name, namesVehicle(s) ? label : undefined);
           return (
             <li key={s.id} className={`pm-item pm-item--${kind}`} data-off={on ? undefined : ''}>
               <GlareHover
@@ -207,7 +218,7 @@ export default function PriceMenu({ children }: { children?: ReactNode }) {
                         <a className="btn btn--wa pm-book" href={waLink(msg)}>
                           <WaIcon />
                           Book this
-                          <span className="sr-only">{`: ${s.name}${kind === 'fleet' ? '' : `, ${label}`}, on WhatsApp`}</span>
+                          <span className="sr-only">{`: ${s.name}${namesVehicle(s) ? `, ${label}` : ''}, on WhatsApp`}</span>
                         </a>
                       </>
                     ) : (
