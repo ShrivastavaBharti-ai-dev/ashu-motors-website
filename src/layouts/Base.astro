@@ -1,0 +1,61 @@
+---
+import { Font } from 'astro:assets';
+import '../styles/tokens.css';
+import '../styles/global.css';
+import { SITE_URL, seo, jsonLdBusiness, jsonLdFaq } from '../data/business';
+
+const ogImage = `${SITE_URL}og.jpg`;
+---
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#15171C">
+  <!-- Theme before first paint: saved choice, else system. Must stay inline and first. -->
+  <script is:inline>
+    (function () {
+      var d = document.documentElement, t = null;
+      d.classList.add('js');
+      try { t = localStorage.getItem('ashu-theme'); } catch (e) {}
+      if (t !== 'light' && t !== 'dark') {
+        t = window.matchMedia && matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+      }
+      d.setAttribute('data-theme', t);
+      d.style.colorScheme = t;
+      var m = document.querySelector('meta[name="theme-color"]');
+      if (m) m.setAttribute('content', t === 'light' ? '#F4F6F8' : '#15171C');
+    })();
+  </script>
+  <title>{seo.title}</title>
+  <meta name="description" content={seo.description}>
+  <link rel="canonical" href={SITE_URL}>
+  <link rel="icon" href="/icon-192.png" type="image/png">
+  <link rel="apple-touch-icon" href="/icon-192.png">
+  <link rel="manifest" href="/manifest.webmanifest">
+
+  <meta property="og:type" content="website">
+  <meta property="og:url" content={SITE_URL}>
+  <meta property="og:title" content={seo.ogTitle}>
+  <meta property="og:description" content={seo.ogDescription}>
+  <meta property="og:image" content={ogImage}>
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+
+  <!-- Business facts for Google and AI tools. Generated from src/data/business.ts; keep identical to the Google Business Profile. -->
+  <script type="application/ld+json" set:html={JSON.stringify(jsonLdBusiness())} />
+  <script type="application/ld+json" set:html={JSON.stringify(jsonLdFaq())} />
+
+  <Font cssVariable="--font-display" preload={[{ subset: 'latin' }]} />
+  <Font cssVariable="--font-body" preload={[{ subset: 'latin' }]} />
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <slot />
+  <script>
+    import { initMotion } from '../lib/motion';
+    initMotion();
+  </script>
+</body>
+</html>

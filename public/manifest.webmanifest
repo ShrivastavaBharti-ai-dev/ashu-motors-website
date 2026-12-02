@@ -1,0 +1,9 @@
+{
+  "name": "Ashu Motors Washing and Servicing Centre",
+  "short_name": "Ashu Motors",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#15171C",
+  "theme_color": "#15171C",
+  "icons": [{ "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+}

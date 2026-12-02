@@ -1,0 +1,35 @@
+---
+import { Image } from 'astro:assets';
+import logo from '../assets/logo.png';
+import { business, hoursSummary, credits } from '../data/business';
+const year = new Date().getFullYear();
+---
+<footer class="site-footer">
+  <div class="wrap foot">
+    <a class="foot-logo" href="#top" aria-label={`${business.name}, back to top`}>
+      <Image src={logo} alt={business.name} width={190} height={91} loading="lazy" />
+    </a>
+    <div class="foot-col">
+      <p>{business.address.short}</p>
+      <p>{hoursSummary}</p>
+    </div>
+    <div class="foot-col">
+      <p><a href={business.links.tel}>{business.phoneDisplay}</a></p>
+      <p><a href={business.links.whatsapp}>WhatsApp</a></p>
+      <p><a href={business.links.directions}>Directions</a></p>
+    </div>
+    <small class="credits">
+      © {year} {business.name}. 3D model: <a href={credits.carUrl}>{credits.car}</a>. {credits.photos}
+    </small>
+  </div>
+</footer>
+
+<style>
+  .site-footer { background: var(--bg-2); color: var(--muted); padding: var(--sp-9) 0 var(--sp-8); border-top: 1px solid var(--line); }
+  .foot { display: grid; grid-template-columns: auto 1fr 1fr; gap: var(--sp-6) var(--sp-7); align-items: start; }
+  .foot-logo { display: block; border-radius: 12px; overflow: hidden; width: 190px; }
+  .foot-col { display: grid; gap: 6px; }
+  .foot a { color: var(--text); text-underline-offset: 3px; }
+  .credits { grid-column: 1 / -1; font-size: var(--step--1); }
+  @media (max-width: 760px) { .foot { grid-template-columns: 1fr; } }
+</style>

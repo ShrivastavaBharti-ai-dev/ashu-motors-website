@@ -1,0 +1,51 @@
+---
+/** Headlight switch: beams lit = dark "Night bay" theme. Emits 'ashu:theme'. */
+---
+<button class="theme-toggle" type="button" aria-pressed="true" data-theme-toggle>
+  <span class="sr-only">Dark mode</span>
+  <svg viewBox="0 0 32 32" aria-hidden="true" focusable="false">
+    <path class="lamp" d="M15 7c-5 0-8.5 4-8.5 9s3.5 9 8.5 9h1.5V7Z" />
+    <g class="beams"><path d="M20 10h8" /><path d="M20 16h8" /><path d="M20 22h8" /></g>
+  </svg>
+</button>
+
+<style>
+  .theme-toggle {
+    width: 44px; height: 44px; display: grid; place-items: center;
+    border-radius: var(--r-pill);
+    color: var(--text);
+    box-shadow: inset 0 0 0 1.5px var(--line);
+    transition: box-shadow var(--dur-2) ease, color var(--dur-2) ease;
+  }
+  .theme-toggle:hover { box-shadow: inset 0 0 0 1.5px var(--text); }
+  svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+  .lamp { fill: currentColor; fill-opacity: 0; transition: fill-opacity var(--dur-2) ease; }
+  .beams path { transition: opacity var(--dur-2) ease, transform var(--dur-2) var(--ease-out); transform-origin: 20px 16px; }
+  .theme-toggle[aria-pressed='true'] .lamp { fill-opacity: 1; }
+  .theme-toggle[aria-pressed='true'] .beams path { stroke: var(--amber-400); }
+  .theme-toggle[aria-pressed='false'] .beams path { opacity: 0.25; transform: scaleX(0.4); }
+</style>
+
+<script>
+  const KEY = 'ashu-theme';
+  const root = document.documentElement;
+  const btn = document.querySelector<HTMLButtonElement>('[data-theme-toggle]');
+  const meta = document.querySelector('meta[name="theme-color"]');
+  const sync = () => btn?.setAttribute('aria-pressed', String(root.dataset.theme !== 'light'));
+  const apply = (theme: 'light' | 'dark', persist = true) => {
+    root.dataset.theme = theme;
+    root.style.colorScheme = theme;
+    meta?.setAttribute('content', theme === 'light' ? '#F4F6F8' : '#15171C');
+    if (persist) { try { localStorage.setItem(KEY, theme); } catch {} }
+    sync();
+    window.dispatchEvent(new CustomEvent('ashu:theme', { detail: { theme } }));
+  };
+  sync();
+  btn?.addEventListener('click', () => apply(root.dataset.theme === 'light' ? 'dark' : 'light'));
+  // Follow the system only while the visitor has not chosen.
+  matchMedia('(prefers-color-scheme: light)').addEventListener('change', (e) => {
+    let saved: string | null = null;
+    try { saved = localStorage.getItem(KEY); } catch {}
+    if (!saved) apply(e.matches ? 'light' : 'dark', false);
+  });
+</script>
