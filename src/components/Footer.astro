@@ -19,7 +19,8 @@ const year = new Date().getFullYear();
       <p><a href={business.links.directions}>Directions</a></p>
     </div>
     <small class="credits">
-      © {year} {business.name}. 3D model: <a href={credits.carUrl}>{credits.car}</a>. {credits.photos}
+      © {year} {business.name}. {credits.photos}<br>
+      3D car: “{credits.carTitle}” by {credits.carAuthor}, <a href={credits.carLicenseUrl}>{credits.carLicense}</a>, {credits.carChanges}. Source: <a href={credits.carUrl}>{credits.carSource}</a>.
     </small>
   </div>
 </footer>

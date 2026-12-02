@@ -21,9 +21,10 @@
   svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
   .lamp { fill: currentColor; fill-opacity: 0; transition: fill-opacity var(--dur-2) ease; }
   .beams path { transition: opacity var(--dur-2) ease, transform var(--dur-2) var(--ease-out); transform-origin: 20px 16px; }
-  .theme-toggle[aria-pressed='true'] .lamp { fill-opacity: 1; }
-  .theme-toggle[aria-pressed='true'] .beams path { stroke: var(--amber-400); }
-  .theme-toggle[aria-pressed='false'] .beams path { opacity: 0.25; transform: scaleX(0.4); }
+  /* Keyed to data-theme (set by the inline head script before first paint), not aria-pressed. */
+  :global(:root[data-theme='dark']) .lamp { fill-opacity: 1; }
+  :global(:root[data-theme='dark']) .beams path { stroke: var(--amber-400); }
+  :global(:root[data-theme='light']) .beams path { opacity: 0.25; transform: scaleX(0.4); }
 </style>
 
 <script>

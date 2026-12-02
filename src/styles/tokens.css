@@ -59,6 +59,7 @@
   /* ---- z ---- */
   --z-canvas: 0; --z-content: 2; --z-header: 40; --z-dock: 50; --z-loader: 60;
 }
+@media (max-width: 760px) { :root { --header-h: 58px; } }
 
 /* ---------- Dark: Night bay (default when system is dark) ---------- */
 :root,

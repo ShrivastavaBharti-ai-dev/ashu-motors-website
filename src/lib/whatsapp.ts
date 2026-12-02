@@ -9,9 +9,10 @@ export function waLink(message?: string): string {
 /** One-tap booking for a single service, e.g. from a price card or the hero. */
 export function serviceMessage(serviceName: string, vehicleLabel?: string): string {
   const what = serviceName.toLowerCase();
-  return vehicleLabel
-    ? `Hi Ashu Motors, I'd like to book a ${what} for my ${vehicleLabel.toLowerCase()}.`
-    : `Hi Ashu Motors, I'd like to book a ${what}.`;
+  const article = /^[aeiou]/i.test(what) ? 'an' : 'a';
+  if (!vehicleLabel) return `Hi Ashu Motors, I'd like to book ${article} ${what}.`;
+  const vehicle = /^[A-Z]+$/.test(vehicleLabel) ? vehicleLabel : vehicleLabel.toLowerCase(); // keep "SUV"
+  return `Hi Ashu Motors, I'd like to book ${article} ${what} for my ${vehicle}.`;
 }
 
 export type Booking = {

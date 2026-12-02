@@ -6,9 +6,9 @@
  * disable what has already passed.
  */
 import { business, hours, type DayHours } from '../data/business';
-import { fmtHour, hoursFor, istParts } from './hours';
+import { fmtHour, hoursFor, istParts, IST_OFFSET_MIN } from './hours';
 
-const IST_OFFSET_MS = 330 * 60_000;
+const IST_OFFSET_MS = IST_OFFSET_MIN * 60_000;
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
 /** A slot stays bookable while at least one wash (business.washMinutes) fits before it ends. */

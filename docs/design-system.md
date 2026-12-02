@@ -173,3 +173,5 @@ Backgrounds: sections sit on `--bg`. Use `--bg-2` or `--surface` bands sparingly
   - It must call `apply()` exactly once. Under reduced motion, or when `startViewTransition` is unavailable, call `apply()` directly.
 - **Hero on phones:** the hero CTAs are hidden at 760px and below, because the dock carries Call, WhatsApp and Directions right below.
 - **`--strip-h`** reserves the pickup strip's height at scroll 0.
+- **React islands:** never put `display: contents` on the root element an island renders. Astro's `client:visible` watches that element, and an element without a box never hydrates.
+- **Numerals:** Hubot Sans draws a barred zero ("5.0" can read as "5.θ" under the chrome gradient). For big numbers, lower the chrome horizon (`background-size: 100% 150%`) or set them in Mona Sans heavy and wide.

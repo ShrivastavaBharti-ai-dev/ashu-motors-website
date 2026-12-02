@@ -1,7 +1,7 @@
 /** Opening-hours logic, always in India time (IST, UTC+5:30) whatever the visitor's clock. */
 import { hours, type DayHours } from '../data/business';
 
-const IST_OFFSET_MIN = 330;
+export const IST_OFFSET_MIN = 330;
 
 export function istParts(date: Date = new Date()): { day: number; hour: number } {
   const t = new Date(date.getTime() + IST_OFFSET_MIN * 60_000);

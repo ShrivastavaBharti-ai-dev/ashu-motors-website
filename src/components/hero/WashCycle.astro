@@ -59,7 +59,7 @@ const bookMsg = 'Hi Ashu Motors, I would like to book a car wash.';
           <ol class="stages" data-stages aria-label="Wash cycle">
             {washStages.map((s, i) => (
               <li data-stage={i} class={i === 0 ? 'is-on' : undefined}>
-                <span class="stage-num" aria-hidden="true">{i + 1}</span>
+                <span class="stage-num" aria-hidden="true">{i + 1}</span>{' '}
                 <span class="stage-title">{s.title}</span>
                 <span class="stage-text">{s.text}</span>
               </li>
@@ -99,7 +99,8 @@ const bookMsg = 'Hi Ashu Motors, I would like to book a car wash.';
   :global(.hero.is-3d) .hero-poster { opacity: 0; transition: opacity 700ms var(--ease-out) 150ms; }
 
   .hero-head, .hero-foot { position: relative; z-index: var(--z-content); }
-  .hero-h1 { font-size: clamp(2.375rem, 0.9rem + 4.4vw, 5.5rem); max-width: 16ch; }
+  /* Narrow measure: the H1 keeps the left column so the car owns the right half (no text over the car). */
+  .hero-h1 { font-size: clamp(2.375rem, 0.9rem + 4.4vw, 5.5rem); max-width: 10.5ch; }
   .hero-h1 .w { display: inline-block; padding-right: 0.06em; }
 
   .hero-foot { grid-row: 3; display: flex; align-items: flex-end; justify-content: space-between; gap: var(--sp-6); }
@@ -135,7 +136,6 @@ const bookMsg = 'Hi Ashu Motors, I would like to book a car wash.';
     .stage-text { display: none; }
   }
   @media (max-width: 760px) {
-    .hero { margin-top: -58px; }
     .hero-track { height: 150svh; }
     .hero-stage { min-height: 520px; padding-bottom: calc(96px + var(--strip-h) + env(safe-area-inset-bottom)); }
     /* The phone dock already carries Call / WhatsApp / Directions right below. */

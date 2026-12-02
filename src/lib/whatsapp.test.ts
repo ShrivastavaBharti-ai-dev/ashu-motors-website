@@ -51,6 +51,9 @@ describe('bookingMessage', () => {
 });
 
 describe('serviceMessage', () => {
+  it('uses "an" before a vowel and keeps all-caps vehicle labels', () => {
+    expect(serviceMessage('Automatic car wash', 'SUV')).toBe("Hi Ashu Motors, I'd like to book an automatic car wash for my SUV.");
+  });
   it('names the service in lower case', () => {
     expect(serviceMessage('Car wash & polish')).toBe("Hi Ashu Motors, I'd like to book a car wash & polish.");
   });

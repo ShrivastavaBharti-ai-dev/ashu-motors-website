@@ -10,7 +10,8 @@ export default defineConfig({
   output: 'static',
   integrations: [react()],
   build: { inlineStylesheets: 'auto' },
-  vite: { build: { target: 'es2022' } },
+  // The lazy three.js scene chunk (~180 KB gzip) is fetched only after first interaction.
+  vite: { build: { target: 'es2022', chunkSizeWarningLimit: 800 } },
   fonts: [
     {
       // Display: Hubot Sans, italic, width axis 75–125%. Echoes the chrome italic logo lettering.

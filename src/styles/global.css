@@ -61,6 +61,8 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
   }
 }
 h2.display { font-size: var(--step-4); max-width: 18ch; }
+/* Multi-line chrome headings: one chrome sweep per line, not one across the whole block. */
+.display.chrome { background-size: 100% calc(var(--lh-tight) * 1em); }
 .lead { font-size: var(--step-1); color: var(--muted); max-width: 48ch; margin-top: var(--sp-4); line-height: 1.45; }
 .section-head { display: grid; gap: var(--sp-3); margin-bottom: clamp(32px, 5vw, 56px); }
 .section-head p { color: var(--muted); max-width: 52ch; }
@@ -102,7 +104,9 @@ h2.display { font-size: var(--step-4); max-width: 18ch; }
 .pulse-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--wa-500); flex: none; }
 .js .pulse-dot { animation: pulse-dot 1.8s infinite; }
 .pulse-dot--red { background: var(--red-600); }
-@keyframes pulse-dot { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, currentColor 0%, var(--wa-500) 60%); } 70%, 100% { box-shadow: 0 0 0 9px transparent; } }
+.js .pulse-dot--red { animation-name: pulse-dot-red; }
+@keyframes pulse-dot-red { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--red-600) 60%, transparent); } 70%, 100% { box-shadow: 0 0 0 9px transparent; } }
+@keyframes pulse-dot { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--wa-500) 60%, transparent); } 70%, 100% { box-shadow: 0 0 0 9px transparent; } }
 
 /* ---------- reduced motion: show end states, stop decorative loops ---------- */
 @media (prefers-reduced-motion: reduce) {

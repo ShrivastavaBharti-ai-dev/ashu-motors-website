@@ -209,8 +209,14 @@ export const seo = {
   ogDescription: 'Car wash from ₹100, servicing, denting and doorstep pickup & drop in Madan Mahal, Jabalpur. 5.0★ on Google.',
 };
 
+/** CC BY 4.0 requires this visible credit for the 3D car (see docs/3d-asset-notes.md). */
 export const credits = {
-  car: 'Car Concept by Eric Chadwick / Darmstadt Graphics Group, CC BY 4.0',
+  carTitle: 'Car Concept',
+  carAuthor: 'Eric Chadwick, © 2024 Darmstadt Graphics Group GmbH',
+  carLicense: 'CC BY 4.0',
+  carLicenseUrl: 'https://creativecommons.org/licenses/by/4.0/',
+  carChanges: 'modified (logos removed, plate replaced, compressed)',
+  carSource: 'Khronos glTF Sample Assets',
   carUrl: 'https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/CarConcept',
   photos: 'Photos: Unsplash.',
 };
