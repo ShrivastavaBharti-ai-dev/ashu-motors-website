@@ -135,14 +135,17 @@ const bookMsg = 'Hi Ashu Motors, I would like to book a car wash.';
   @keyframes word-in { from { opacity: 0; transform: translateY(42%) rotate(3deg); filter: blur(10px); } }
   @keyframes rise-in { from { opacity: 0; transform: translateY(18px); } }
 
-  /* Compact stage pill on narrow screens, and on 4:3 or squarer ones (1024x768, older iPads in
-     landscape), where the full step list would cover the car. Keep in step with stage-ui.css. */
+  /* Compact stage pill (current step only) on narrow screens, and on 4:3 or squarer ones (1024x768,
+     older iPads in landscape), where the full step list would cover the car. Keep in step with stage-ui.css. */
   @media (max-width: 900px), (max-aspect-ratio: 4/3) {
-    .hero-foot { flex-direction: column; align-items: stretch; }
-    .hero-side { position: absolute; right: var(--gutter); bottom: calc(100% + 12px); justify-items: end; }
     .stages { min-width: 0; }
     .stages li:not(.is-on) { display: none; }
     .stage-text { display: none; }
+  }
+  /* Narrow screens: the copy takes the full width and the pill sits above it, under the car. */
+  @media (max-width: 900px) {
+    .hero-foot { flex-direction: column; align-items: stretch; }
+    .hero-side { position: absolute; right: var(--gutter); bottom: calc(100% + 12px); justify-items: end; }
   }
   @media (max-width: 760px) {
     :global(.js) .hero-track { height: 150svh; }
