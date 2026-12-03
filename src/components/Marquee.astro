@@ -1,0 +1,65 @@
+---
+/**
+ * OWNER: A4. Services marquee: one band of service names in chrome display italic.
+ * Decorative (the Services section carries the real content), so the whole band is
+ * aria-hidden and the duplicate copy is also inert.
+ * Motion (after React Bits ScrollVelocity, written with GSAP): moves only while the page
+ * scrolls, at a speed set by window.__ashuLenis.velocity and in the scroll direction, then
+ * glides to a stop. It never runs on its own (WCAG 2.2.2). Paused off-screen.
+ * Reduced motion: static.
+ * Behaviour: Marquee.client.ts (bundled with the other below-the-fold sections, see sections.client.ts).
+ */
+import { services } from '../data/business';
+
+const items = [...services.map((s) => s.name), 'Doorstep pickup & drop'];
+---
+<div class="marquee" aria-hidden="true" data-marquee>
+  <div class="marquee-track" data-marquee-track>
+    {[0, 1].map((copy) => (
+      <div class="marquee-group" inert={copy > 0 ? true : undefined}>
+        {items.map((name) => (
+          <>
+            <span class="marquee-item display chrome">{name}</span>
+            <svg class="marquee-nut" viewBox="0 0 24 24" focusable="false">
+              <path d="M7.5 4.2h9l4.5 7.8-4.5 7.8h-9L3 12Z" />
+              <circle cx="12" cy="12" r="3.6" />
+            </svg>
+          </>
+        ))}
+      </div>
+    ))}
+  </div>
+</div>
+
+<style>
+  .marquee {
+    --mq-gap: clamp(18px, 2.4vw, 40px);
+    position: relative;
+    overflow: hidden;
+    padding-block: clamp(18px, 2.6vw, 34px);
+    border-block: 1px solid var(--line);
+    background: var(--bg-2);
+    /* soft fade at both ends so words enter and leave instead of being cut */
+    -webkit-mask-image: linear-gradient(90deg, transparent, black 7%, black 93%, transparent);
+    mask-image: linear-gradient(90deg, transparent, black 7%, black 93%, transparent);
+    user-select: none;
+  }
+  .marquee-track { display: flex; width: max-content; will-change: transform; }
+  .marquee-group {
+    display: flex; align-items: center; flex: none;
+    gap: var(--mq-gap); padding-right: var(--mq-gap);
+  }
+  .marquee-item {
+    font-size: clamp(2.25rem, 1.1rem + 4.6vw, 5.5rem);
+    line-height: 1.08;
+    white-space: nowrap;
+    padding-right: 0.08em; /* italic overhang stays inside the gradient box */
+  }
+  /* Static band (reduced motion): start the first word clear of the edge fade. */
+  @media (prefers-reduced-motion: reduce) { .marquee-track { padding-left: 6vw; } }
+  .marquee-nut {
+    width: clamp(18px, 0.6rem + 1.1vw, 30px);
+    height: auto; flex: none;
+    fill: none; stroke: var(--accent-text); stroke-width: 2.2; stroke-linejoin: round;
+  }
+</style>

@@ -1,0 +1,164 @@
+---
+/**
+ * Reviews: the Google rating and the four real reviews, verbatim from business.ts.
+ * OWNER: A6.
+ * - Server HTML is a plain horizontal row you can scroll (also the no-JS and reduced-motion view).
+ * - With motion, the row loops and moves only when the visitor moves it: drag, swipe (with a
+ *   fling) or the arrow keys. It never drifts on its own (design system §4, WCAG 2.2.2).
+ *   Loop copies are aria-hidden and inert.
+ * Behaviour: Reviews.client.ts (bundled with the other below-the-fold sections, see sections.client.ts).
+ */
+import Icon from './Icon.astro';
+import { business, reviews } from '../data/business';
+
+const { rating, links } = business;
+// Typography follows the quote: long reviews read as text, a short one is set like a headline.
+const sizeOf = (text: string) => (text.length < 90 ? 'short' : 'long');
+---
+<section class="section reviews" id="reviews" aria-labelledby="reviews-title">
+  <div class="wrap rv-head">
+    <h2 id="reviews-title" class="display chrome">People love the shine.</h2>
+
+    <div class="rating">
+      <span class="rating-num display chrome" aria-hidden="true">{rating.display}</span>
+      <p class="rating-text">
+        <span class="stars">
+          {Array.from({ length: 5 }, () => <Icon name="star" />)}
+          <span class="sr-only">{`Rated ${rating.display} out of 5`}</span>
+        </span>
+        <span class="rating-count">{`from ${rating.count} Google reviews`}</span>
+      </p>
+      <div class="rating-links">
+        <a class="btn rv-google" href={links.directions}>See us on Google</a>
+        <a class="btn btn--ghost" href={links.writeReview}>Write a review</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="rv-rail" data-rv>
+    <div class="rv-viewport" data-rv-viewport tabindex="0" role="region" aria-label="Google reviews">
+      <ul class="rv-track" data-rv-track>
+        {reviews.map((r) => (
+          <li class="rv-item" data-size={sizeOf(r.text)}>
+            <figure class="rv-fig">
+              <blockquote class="rv-quote">
+                <p class={sizeOf(r.text) === 'short' ? 'chrome' : undefined}>{r.text}</p>
+              </blockquote>
+              <figcaption class="rv-by">
+                <span class="rv-name">{r.author}</span>
+                <span class="rv-src">Google review</span>
+              </figcaption>
+            </figure>
+          </li>
+        ))}
+      </ul>
+    </div>
+
+  </div>
+</section>
+
+<style>
+  /* ---------- heading + rating ---------- */
+  .rv-head {
+    display: grid; grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end; gap: var(--sp-6) var(--sp-7);
+    margin-bottom: clamp(40px, 6vw, 72px);
+  }
+  .rv-head h2 { max-width: 11ch; }
+  .rating {
+    display: grid; grid-template-columns: auto auto;
+    grid-template-areas: 'num text' 'num links';
+    align-items: center; gap: var(--sp-3) clamp(16px, 2vw, 28px);
+  }
+  .rating-num {
+    grid-area: num;
+    font-size: clamp(4.5rem, 2.6rem + 6vw, 8.5rem);
+    line-height: 0.8; letter-spacing: -0.03em;
+    padding: 0.06em 0.08em 0.06em 0; /* room for the italic overhang and gradient clip */
+    /* Drop the chrome horizon below Hubot's barred zero so the bar stays bright. */
+    background-size: 100% 150%; background-position: 0 0;
+  }
+  .rating-text { grid-area: text; align-self: end; display: grid; gap: 2px; }
+  .rating-links { grid-area: links; align-self: start; }
+  .stars { display: inline-flex; gap: 3px; color: var(--amber-400); }
+  .stars :global(svg) { width: 22px; height: 22px; }
+  .rating-count { color: var(--muted); }
+  .rating-links { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
+  .rating-links .btn { min-height: 44px; padding: 0 18px; font-size: 0.9375rem; }
+  .rv-google { --btn-bg: var(--text); --btn-fg: var(--bg); }
+  .rv-google:hover { box-shadow: var(--shadow-lift); }
+
+  /* ---------- the rail ----------
+     Default (no JS, reduced motion): a native scrolling row with snap points.
+     [data-live] (JS + motion): overflow hidden, GSAP moves the track. */
+  .rv-viewport {
+    --rv-pad: clamp(16px, 2.4vw, 40px);
+    /* left edge of .wrap measured inside the full-width rail */
+    --rail: max(var(--gutter), calc((100% - var(--maxw)) / 2));
+    overflow-x: auto; overscroll-behavior-x: contain;
+    scroll-snap-type: x proximity;
+    scroll-padding-inline: calc(var(--rail) - var(--rv-pad));
+    scrollbar-width: thin; scrollbar-color: var(--line) transparent;
+    -webkit-mask-image: linear-gradient(90deg, transparent, black var(--gutter), black calc(100% - var(--gutter)), transparent);
+    mask-image: linear-gradient(90deg, transparent, black var(--gutter), black calc(100% - var(--gutter)), transparent);
+    padding-bottom: var(--sp-4);
+  }
+  .rv-viewport:focus-visible { outline-offset: -3px; border-radius: var(--r-tile); }
+  .rv-track {
+    list-style: none; display: flex; align-items: stretch; width: max-content;
+    padding-inline: max(0px, calc(var(--rail) - var(--rv-pad)));
+  }
+  .rv-item {
+    flex: none; display: flex;
+    width: var(--w, clamp(17rem, 82vw, 29rem));
+    padding: 2px var(--rv-pad) 0;
+    border-left: 1px solid var(--line);
+    scroll-snap-align: start;
+  }
+  .rv-item[data-size='short'] { --w: clamp(17rem, 82vw, 36rem); }
+  .rv-fig { display: flex; flex-direction: column; gap: var(--sp-5); width: 100%; }
+
+  .rv-quote { position: relative; padding-top: clamp(40px, 3.6vw, 52px); }
+  .rv-quote::before {
+    content: '\201C'; content: '\201C' / '';
+    position: absolute; left: -0.04em; top: 0;
+    font: italic 800 clamp(4.5rem, 3.5rem + 2.6vw, 6rem)/1 var(--ff-display);
+    color: var(--accent-text);
+    height: 0.6em; overflow: hidden;
+  }
+  .rv-quote p {
+    font-size: var(--step-1); line-height: 1.42; font-weight: 430;
+    letter-spacing: -0.005em; text-wrap: pretty;
+  }
+  .rv-item[data-size='short'] .rv-quote p {
+    font: italic 800 var(--step-3)/1.02 var(--ff-display);
+    font-stretch: 115%; letter-spacing: -0.01em; text-wrap: balance;
+    padding-bottom: 0.08em;
+    /* One chrome sweep per line (tile = line height), so no line sits in the dark horizon band. */
+    background-size: 100% 1.02em;
+  }
+  .rv-by { margin-top: auto; display: grid; gap: 1px; padding-bottom: var(--sp-1); }
+  .rv-name { font-weight: 650; }
+  .rv-src { font-size: var(--step--1); color: var(--muted); }
+
+  /* ---------- live mode (set by the script) ---------- */
+  [data-live] .rv-viewport {
+    overflow: hidden; scroll-snap-type: none;
+    touch-action: pan-y; cursor: grab;
+    -webkit-user-select: none; user-select: none;
+  }
+  [data-live] .rv-viewport.is-dragging { cursor: grabbing; }
+  [data-live] .rv-track { will-change: transform; }
+
+
+  @media (max-width: 860px) {
+    .rv-head { grid-template-columns: 1fr; align-items: start; }
+    .rv-head h2 { max-width: 12ch; }
+  }
+  @media (max-width: 560px) {
+    .rating { grid-template-columns: auto 1fr; grid-template-areas: 'num text' 'links links'; gap: var(--sp-5) var(--sp-4); }
+    .rating-text { align-self: center; }
+    .rating-links { display: grid; grid-template-columns: 1fr 1fr; }
+    .rating-links .btn { padding: 0 10px; }
+  }
+</style>

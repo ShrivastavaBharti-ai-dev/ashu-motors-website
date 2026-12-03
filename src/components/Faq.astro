@@ -1,0 +1,105 @@
+---
+/**
+ * FAQ: the eight questions from business.ts, verbatim, as native <details>/<summary>.
+ * OWNER: A6.
+ * - No JS or reduced motion: plain native open/close.
+ * - With motion: GSAP eases the answer's height; the element stays a real <details>,
+ *   so keyboard, screen readers and find-in-page keep working.
+ * Behaviour: Faq.client.ts (bundled with the other below-the-fold sections, see sections.client.ts).
+ */
+import Icon from './Icon.astro';
+import { business, faqs } from '../data/business';
+import { waLink } from '../lib/whatsapp';
+
+const askMsg = 'Hi Ashu Motors, I have a question.';
+---
+<section class="section faq" id="faq" aria-labelledby="faq-title">
+  <div class="wrap faq-grid">
+    <h2 id="faq-title" class="display chrome faq-title">Frequently asked questions</h2>
+
+    <div class="faq-list" data-faq>
+      {faqs.map((f) => (
+        <details class="faq-item">
+          <summary>
+            <span class="faq-q">{f.q}</span>
+            <span class="faq-sign" aria-hidden="true"></span>
+          </summary>
+          <div class="faq-a"><p>{f.a}</p></div>
+        </details>
+      ))}
+    </div>
+
+    <aside class="faq-ask" aria-label="Ask a question">
+      <p class="faq-ask-line">Another question? Ask us on WhatsApp or give us a call.</p>
+      <div class="faq-ask-ctas">
+        <a class="btn btn--wa" href={waLink(askMsg)}><Icon name="whatsapp" />Ask on WhatsApp</a>
+        <a class="btn btn--ghost" href={business.links.tel}><Icon name="phone" />Call {business.phoneDisplay}</a>
+      </div>
+    </aside>
+  </div>
+</section>
+
+<style>
+  .faq-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 4fr) minmax(0, 7fr);
+    grid-template-areas: 'title title' 'ask list';
+    gap: clamp(32px, 5vw, 56px) clamp(32px, 6vw, 96px);
+    align-items: start;
+  }
+  .faq-title { grid-area: title; }
+  .faq-list { grid-area: list; border-top: 1px solid var(--line); }
+  .faq-ask {
+    grid-area: ask;
+    position: sticky; top: calc(var(--header-h) + var(--sp-6));
+    display: grid; gap: var(--sp-4); padding-top: var(--sp-5);
+  }
+  .faq-ask-line { color: var(--muted); max-width: 26ch; font-size: var(--step-1); line-height: 1.35; }
+  .faq-ask-ctas { display: grid; justify-content: start; gap: var(--sp-2); }
+
+  .faq-item { border-bottom: 1px solid var(--line); }
+  summary {
+    display: flex; align-items: center; justify-content: space-between; gap: var(--sp-5);
+    min-height: 64px; padding: 18px 2px;
+    cursor: pointer; list-style: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+  summary::-webkit-details-marker { display: none; }
+  .faq-q {
+    font: 620 var(--step-1)/1.3 var(--ff-body); font-stretch: 104%;
+    letter-spacing: -0.005em; text-wrap: pretty;
+  }
+
+  /* + / − indicator: two bars; the vertical one turns flat when open. */
+  .faq-sign {
+    position: relative; flex: none;
+    width: 36px; height: 36px; border-radius: 50%;
+    box-shadow: inset 0 0 0 1.5px var(--line);
+    color: var(--text);
+    transition: background-color var(--dur-2) ease, box-shadow var(--dur-2) ease, color var(--dur-2) ease;
+  }
+  .faq-sign::before, .faq-sign::after {
+    content: ''; position: absolute; left: 50%; top: 50%;
+    width: 14px; height: 2px; margin: -1px 0 0 -7px; border-radius: 2px;
+    background: currentColor;
+    transition: transform var(--dur-3) var(--ease-out);
+  }
+  .faq-sign::after { transform: rotate(90deg); }
+  summary:hover .faq-sign { box-shadow: inset 0 0 0 1.5px var(--text); }
+  .faq-item[open]:not(.is-closing) .faq-sign { background: var(--red-600); color: var(--white); box-shadow: none; }
+  .faq-item[open]:not(.is-closing) .faq-sign::after { transform: rotate(0deg); }
+
+  .faq-a p {
+    color: var(--muted); max-width: 58ch;
+    padding: 0 calc(36px + var(--sp-5)) var(--sp-5) 2px;
+  }
+
+  @media (max-width: 860px) {
+    .faq-grid { grid-template-columns: 1fr; grid-template-areas: 'title' 'list' 'ask'; }
+    .faq-ask { position: static; padding-top: 0; }
+  }
+  @media (max-width: 560px) {
+    .faq-ask-ctas { justify-content: stretch; }
+    .faq-a p { padding-right: 0; }
+  }
+</style>

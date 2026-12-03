@@ -1,0 +1,169 @@
+/* OWNER: A3. Visual styling for .stages, .paints and hero CTA polish. Layout/positioning lives in WashCycle.astro.
+   Also the headlight-beam theme swap (::view-transition rules), see ../theme-transition.client.ts.
+   Selectors start with [data-hero] … [data-stages]/[data-paints] so they outrank WashCycle's scoped
+   attribute selectors where they must, and never touch its ≤900px show/hide rules. */
+
+/* ---------- Glass panels behind the stage list and the swatches (they sit over the 3D car) ---------- */
+[data-hero] .stages[data-stages],
+[data-hero] .paints[data-paints] {
+  /* 92% keeps muted text >= 4.5:1 (4.9 / 6.7) even with a white car (dark) or a black car (light) behind the glass */
+  background: color-mix(in srgb, var(--surface) 92%, transparent);
+  -webkit-backdrop-filter: blur(14px) saturate(1.15);
+  backdrop-filter: blur(14px) saturate(1.15);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--line) 80%, transparent);
+}
+[data-hero] .stages[data-stages] > li {
+  /* progress through this step, 0..1: --hero-p is written on the track by hero-state.ts,
+     --a/--b are the step's bounds (set from STAGE_BOUNDS in stage-ui.client.ts) */
+  --f: clamp(0, (var(--hero-p, 0) - var(--a, 0)) / (var(--b, 1) - var(--a, 0)), 1);
+  position: relative;
+}
+[data-hero] .stages[data-stages] .stage-num {
+  position: relative;
+  display: grid; place-items: center; flex: none;
+  width: 26px; height: 26px; border-radius: 50%;
+  font: 700 var(--step--1)/1 var(--ff-body); font-stretch: 100%;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+  box-shadow: inset 0 0 0 1.5px var(--line);
+  transition: background-color var(--dur-2) ease, color var(--dur-2) ease, box-shadow var(--dur-2) ease;
+}
+[data-hero] .stages[data-stages] .is-done .stage-num {
+  color: var(--text);
+  background: color-mix(in srgb, var(--text) 13%, transparent);
+  box-shadow: none;
+}
+/* The current step is a lit indicator lamp in signal red. */
+[data-hero] .stages[data-stages] .is-on .stage-num {
+  color: var(--white);
+  background: var(--red-600);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--red-600) 22%, transparent);
+}
+[data-hero] .stages[data-stages] .stage-title {
+  font: 560 1rem/1.25 var(--ff-body); font-stretch: 104%;
+  color: var(--muted);
+  transition: color var(--dur-2) ease;
+}
+[data-hero] .stages[data-stages] .is-on .stage-title { color: var(--text); font-weight: 700; }
+
+/* ---------- Desktop: compact vertical list, bottom right (wider than 4:3; see WashCycle.astro) ---------- */
+@media (min-width: 901px) and (min-aspect-ratio: 1001/750) {
+  [data-hero] .stages[data-stages] {
+    width: 20.5rem;
+    gap: 0;
+    padding: 16px 20px 16px 16px;
+    border-radius: var(--r-tile);
+  }
+  [data-hero] .stages[data-stages] > li {
+    display: grid;
+    grid-template-columns: 26px minmax(0, 1fr);
+    grid-template-rows: 26px 0fr;
+    column-gap: 12px;
+    padding-bottom: 14px;
+    transition: grid-template-rows var(--dur-3) var(--ease-out);
+  }
+  [data-hero] .stages[data-stages] > li:last-child { padding-bottom: 0; }
+  [data-hero] .stages[data-stages] > li.is-on { grid-template-rows: 26px 1fr; }
+  [data-hero] .stages[data-stages] .stage-num { grid-area: 1 / 1; }
+  [data-hero] .stages[data-stages] .stage-title { grid-area: 1 / 2; align-self: center; }
+  [data-hero] .stages[data-stages] .stage-text {
+    grid-area: 2 / 2;
+    min-height: 0; overflow: hidden;
+    font-size: 0.9375rem; line-height: 1.45;
+    color: var(--muted);
+    opacity: 0;
+    transition: opacity var(--dur-2) ease;
+  }
+  [data-hero] .stages[data-stages] > li.is-on .stage-text { opacity: 1; transition-delay: 120ms; }
+
+  /* Rail between steps: fills in red as the scroll moves through this step. */
+  [data-hero] .stages[data-stages] > li:not(:last-child)::after {
+    content: '';
+    position: absolute; left: 12px; top: 29px; bottom: 3px; width: 2px;
+    border-radius: 2px;
+    background:
+      linear-gradient(var(--red-600), var(--red-600)) top / 100% calc(var(--f) * 100%) no-repeat,
+      color-mix(in srgb, var(--line) 90%, transparent);
+  }
+}
+
+/* ---------- ≤900px or 4:3 and squarer: only the current step, as a compact pill (WashCycle hides the rest) ---------- */
+@media (max-width: 900px), (max-aspect-ratio: 4/3) {
+  [data-hero] .stages[data-stages] {
+    padding: 6px 16px 6px 6px;
+    border-radius: var(--r-pill);
+  }
+  [data-hero] .stages[data-stages] > li.is-on {
+    display: flex; align-items: center; gap: 10px;
+    animation: stage-swap 420ms var(--ease-out) both;
+  }
+  /* A thin ring around the lamp shows progress through the current step. */
+  [data-hero] .stages[data-stages] .is-on .stage-num { margin: 3px; box-shadow: none; }
+  [data-hero] .stages[data-stages] .is-on .stage-num::after {
+    content: '';
+    position: absolute; inset: -4px; border-radius: 50%;
+    background: conic-gradient(var(--accent-text) calc(var(--f) * 1turn), color-mix(in srgb, var(--line) 90%, transparent) 0);
+    -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 2px), black calc(100% - 1.5px));
+    mask: radial-gradient(farthest-side, transparent calc(100% - 2px), black calc(100% - 1.5px));
+  }
+  [data-hero] .stages[data-stages] .stage-title { font-size: 0.9375rem; }
+}
+@keyframes stage-swap { from { opacity: 0; translate: 0 6px; } }
+
+/* No JS: nothing advances the steps, so every step shows its text. */
+@media (min-width: 901px) and (min-aspect-ratio: 1001/750) {
+  :root:not(.js) [data-hero] .stages[data-stages] > li { grid-template-rows: 26px 1fr; }
+  :root:not(.js) [data-hero] .stages[data-stages] .stage-text { opacity: 1; }
+}
+
+/* Reduced motion: the hero shows the finished, shiny car, so every step reads as complete. */
+@media (prefers-reduced-motion: reduce) {
+  [data-hero] .stages[data-stages] { --hero-p: 1; }
+}
+
+/* ---------- Paint swatches (revealed when the 3D car is ready) ---------- */
+[data-hero] .paints[data-paints] {
+  align-items: center; justify-content: space-between;
+  gap: 0;
+  padding: 2px 4px 2px 2px;
+  border-radius: var(--r-pill);
+}
+[data-hero] .paints[data-paints] .paint-name {
+  flex: 1;
+  padding-inline: 14px 8px;
+  font: 600 var(--step--1)/1.2 var(--ff-body);
+  color: var(--text);
+  white-space: nowrap;
+}
+[data-hero] .paints[data-paints] > button { flex: none; }
+[data-hero] .paints[data-paints] > button::before {
+  /* a faint rim so Midnight black reads on Night bay and Pearl white on Showroom */
+  box-shadow:
+    inset 0 0 0 1.5px color-mix(in srgb, var(--white) 30%, transparent),
+    0 0 0 1px color-mix(in srgb, var(--muted) 72%, transparent);
+  transition: transform var(--dur-2) var(--ease-out), box-shadow var(--dur-2) ease;
+}
+[data-hero] .paints[data-paints] > button:hover::before { transform: scale(1.12); }
+[data-hero] .paints[data-paints] > button[aria-checked='true']::before {
+  box-shadow:
+    inset 0 0 0 1.5px color-mix(in srgb, var(--white) 30%, transparent),
+    0 0 0 2.5px var(--surface),
+    0 0 0 4.5px var(--text);
+}
+@media (min-width: 901px) and (min-aspect-ratio: 1001/750) {
+  [data-hero] .paints[data-paints] { width: 20.5rem; }
+}
+
+/* ---------- Headlight-beam theme swap (View Transitions) ----------
+   The new theme is revealed by a circle growing from the toggle (animated in theme-transition.client.ts).
+   Colour transitions are frozen during the swap so the revealed theme is already final. */
+html.is-theme-swap *,
+html.is-theme-swap *::before,
+html.is-theme-swap *::after { transition: none !important; }
+html.is-theme-swap::view-transition-old(root),
+html.is-theme-swap::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+html.is-theme-swap::view-transition-old(root) { z-index: 1; }
+html.is-theme-swap::view-transition-new(root) { z-index: 2; }

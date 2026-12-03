@@ -1,0 +1,105 @@
+/* Design tokens. Two themes: dark "Night bay" and light "Showroom".
+   Components use semantic tokens only (never raw hex). See docs/design-system.md. */
+
+:root {
+  /* ---- primitives ---- */
+  --graphite-900: #15171c;
+  --graphite-800: #1b1e24;
+  --gunmetal-700: #23262d;
+  --steel-600: #3a3f48;
+  --mist-100: #eceef1;
+  --mist-300: #a3a7ae;
+  --foam-50: #f4f6f8;
+  --white: #ffffff;
+  --line-light: #dce1e7;
+  --ink-900: #121418;
+  --ink-600: #4a515c;
+  --red-600: #c8102e;      /* logo red: button fill, white text 5.9:1 */
+  --red-700: #a50d26;      /* pressed */
+  --red-400: #ff5a50;      /* red text on dark surfaces, 4.9:1 */
+  --wa-500: #25d366;       /* WhatsApp fill (owner requirement) */
+  --wa-ink: #0b141a;       /* text on WhatsApp green, 9.4:1 */
+  --maps-600: #1967d2;     /* Directions fill (owner requirement), white text 5.4:1 */
+  --maps-700: #1557b0;
+  --amber-400: #ffb400;    /* rating stars, decorative only */
+
+  /* ---- type ---- */
+  --ff-display: var(--font-display), 'Arial Narrow', sans-serif;
+  --ff-body: var(--font-body), system-ui, sans-serif;
+  --step--1: 0.875rem;                                      /* 14px: smallest allowed */
+  --step-0: clamp(1.0625rem, 1rem + 0.22vw, 1.1875rem);     /* 17–19px body */
+  --step-1: clamp(1.25rem, 1.12rem + 0.5vw, 1.5rem);        /* lead, card titles */
+  --step-2: clamp(1.5rem, 1.25rem + 1vw, 2rem);
+  --step-3: clamp(2rem, 1.5rem + 2vw, 3rem);
+  --step-4: clamp(2.5rem, 1.6rem + 3.8vw, 4.75rem);         /* h2 */
+  --step-5: clamp(2.875rem, 1.4rem + 6.6vw, 8rem);          /* h1 */
+  --lh-body: 1.55;
+  --lh-tight: 0.94;
+
+  /* ---- space (4px base) ---- */
+  --sp-1: 4px; --sp-2: 8px; --sp-3: 12px; --sp-4: 16px; --sp-5: 24px;
+  --sp-6: 32px; --sp-7: 48px; --sp-8: 64px; --sp-9: 96px; --sp-10: 128px;
+  --section-y: clamp(72px, 11vw, 144px);
+  --gutter: clamp(16px, 4vw, 40px);
+  --maxw: 1240px;
+  --header-h: 64px;
+  --strip-h: 44px; /* pickup strip above the header (a 44px tap target); hero reserves it at scroll 0 */
+
+  /* ---- radius: hierarchical, not one value everywhere ---- */
+  --r-pill: 999px;
+  --r-panel: 22px;
+  --r-tile: 14px;
+  --r-chip: 10px;
+
+  /* ---- motion ---- */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-inout: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-1: 150ms; --dur-2: 260ms; --dur-3: 600ms;
+
+  /* ---- z ---- */
+  --z-canvas: 0; --z-content: 2; --z-header: 40; --z-dock: 50; --z-loader: 60;
+}
+@media (max-width: 760px) { :root { --header-h: 58px; } }
+
+/* ---------- Dark: Night bay (default when system is dark) ---------- */
+:root,
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: var(--graphite-900);
+  --bg-2: var(--graphite-800);
+  --surface: var(--gunmetal-700);
+  --line: var(--steel-600);
+  --text: var(--mist-100);
+  --muted: var(--mist-300);
+  --accent-text: var(--red-400);
+  --focus: #8ab4f8;
+  --header-bg: color-mix(in srgb, var(--graphite-900) 82%, transparent);
+  --strip-bg: var(--mist-100);
+  --strip-text: var(--ink-900);
+  --shadow-lift: 0 18px 40px rgb(0 0 0 / 0.45);
+  /* chrome lettering: sky, horizon line, ground reflection */
+  --chrome: linear-gradient(180deg, #ffffff 0%, #d9dde3 38%, #8d949e 49%, #4b525c 51%, #c9ced6 64%, #f5f7fa 100%);
+  --chrome-solid: #d9dde3; /* fallback colour when background-clip:text is unsupported */
+  --stage-bg: radial-gradient(120% 80% at 50% 100%, #23262d 0%, #15171c 60%);
+}
+
+/* ---------- Light: Showroom ---------- */
+:root[data-theme='light'] {
+  color-scheme: light;
+  --bg: var(--foam-50);
+  --bg-2: #eaedf1;
+  --surface: var(--white);
+  --line: var(--line-light);
+  --text: var(--ink-900);
+  --muted: var(--ink-600);
+  --accent-text: var(--red-600);
+  --focus: var(--maps-600);
+  --header-bg: color-mix(in srgb, var(--foam-50) 84%, transparent);
+  --strip-bg: var(--ink-900);
+  --strip-text: var(--mist-100);
+  --shadow-lift: 0 18px 40px rgb(18 20 24 / 0.12);
+  /* steel lettering on light backgrounds */
+  --chrome: linear-gradient(180deg, #59616d 0%, #2b3038 44%, #121418 50%, #6b737f 53%, #2b3038 78%, #1c2026 100%);
+  --chrome-solid: #23272e;
+  --stage-bg: radial-gradient(120% 80% at 50% 100%, #ffffff 0%, #e7eaee 70%);
+}

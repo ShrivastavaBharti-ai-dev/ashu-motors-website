@@ -1,0 +1,82 @@
+---
+import { Image } from 'astro:assets';
+import logo from '../assets/logo.png';
+import Icon from './Icon.astro';
+import ThemeToggle from './ThemeToggle.astro';
+import { business, hours } from '../data/business';
+import { fmtHour } from '../lib/hours';
+
+// Before the script knows the time (or with no JS), the pill states only what is always true.
+const opens = hours[0].opens;
+const preLabel = hours.every((h) => h.opens === opens) ? `Opens ${fmtHour(opens)} daily` : 'Opening hours below';
+---
+<aside class="strip-wrap" aria-label="Doorstep pickup">
+  <a class="strip" href={business.links.tel}>
+    <span class="pulse-dot pulse-dot--red" aria-hidden="true"></span>
+    <span><b class="strip-lead">Too busy to come? We’ll come to you.</b> Call {business.phoneDisplay} for doorstep pickup and drop.</span>
+  </a>
+</aside>
+
+<header class="top">
+  <div class="wrap top-row">
+    <a class="logo" href="#top" aria-label={`${business.name}, home`}>
+      <Image src={logo} alt={`${business.name} logo`} height={36} width={75} densities={[1, 2]} loading="eager" />
+    </a>
+    <span class="pill open-pill" data-open-pill>
+      <span class="pulse-dot" aria-hidden="true"></span>
+      <span data-open-label>{preLabel}</span>
+    </span>
+    <div class="acts">
+      <a class="btn btn--maps" href={business.links.directions}><Icon name="pin" />Directions</a>
+      <a class="btn btn--wa" href={business.links.whatsapp}><Icon name="whatsapp" />WhatsApp</a>
+      <a class="btn btn--call" href={business.links.tel}><Icon name="phone" />Call {business.phoneDisplay}</a>
+    </div>
+    <ThemeToggle />
+  </div>
+</header>
+
+<style>
+  .strip {
+    display: flex; align-items: center; justify-content: center; gap: 10px;
+    min-height: 44px; padding: 9px var(--gutter);
+    background: var(--strip-bg); color: var(--strip-text);
+    font-size: var(--step--1); line-height: 1.35; text-align: center; text-decoration: none;
+    position: relative; z-index: calc(var(--z-header) + 1);
+  }
+  .strip b { font-weight: 700; }
+  .top {
+    position: sticky; top: 0; z-index: var(--z-header);
+    background: var(--header-bg);
+    -webkit-backdrop-filter: blur(14px) saturate(1.2); backdrop-filter: blur(14px) saturate(1.2);
+    border-bottom: 1px solid color-mix(in srgb, var(--line) 60%, transparent);
+  }
+  .top-row { display: flex; align-items: center; gap: var(--sp-3); height: var(--header-h); }
+  .logo { display: block; border-radius: 10px; overflow: hidden; background: #000; padding: 4px 8px; flex: none; }
+  .logo :global(img) { height: 36px; width: auto; }
+  .open-pill { margin-right: auto; }
+  .open-pill:not([data-state]) .pulse-dot { display: none; } /* open or closed is unknown until the script runs */
+  .open-pill[data-state='closed'] .pulse-dot { background: var(--red-600); animation: none; }
+  .acts { display: flex; gap: var(--sp-2); }
+  .acts .btn { min-height: 44px; padding: 0 16px; font-size: 0.9375rem; }
+  @media (max-width: 960px) { .acts .btn--maps { display: none; } }
+  @media (max-width: 760px) {
+    .acts { display: none; }
+    .logo { min-height: 44px; display: grid; place-items: center; }
+    .logo :global(img) { height: 30px; }
+  }
+  @media (max-width: 600px) { .strip-lead { display: none; } }
+  @media (max-width: 380px) { .open-pill { gap: 6px; padding: 5px 8px; } }
+</style>
+
+<script>
+  import { openStatus } from '../lib/hours';
+  const pill = document.querySelector<HTMLElement>('[data-open-pill]');
+  const label = document.querySelector<HTMLElement>('[data-open-label]');
+  const update = () => {
+    const s = openStatus();
+    if (pill) pill.dataset.state = s.open ? 'open' : 'closed';
+    if (label) label.textContent = s.label;
+  };
+  update();
+  setInterval(update, 60_000);
+</script>

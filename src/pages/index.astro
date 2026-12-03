@@ -1,0 +1,36 @@
+---
+import Base from '../layouts/Base.astro';
+import Header from '../components/Header.astro';
+import WashCycle from '../components/hero/WashCycle.astro';
+import Marquee from '../components/Marquee.astro';
+import Stats from '../components/Stats.astro';
+import Services from '../components/Services.astro';
+import Pickup from '../components/Pickup.astro';
+import Booking from '../components/Booking.astro';
+import Reviews from '../components/Reviews.astro';
+import Visit from '../components/Visit.astro';
+import Faq from '../components/Faq.astro';
+import Footer from '../components/Footer.astro';
+import Dock from '../components/Dock.astro';
+---
+<Base>
+  <Header />
+  <main id="main">
+    <WashCycle />
+    <Marquee />
+    <Stats />
+    <Services />
+    <Pickup />
+    <Booking />
+    <Reviews />
+    <Visit />
+    <Faq />
+  </main>
+  <Footer />
+  <Dock />
+</Base>
+
+<script>
+  // Marquee, Stats, Pickup, Reviews, Visit and Faq behaviour in one request (see the file's note).
+  import '../components/sections.client';
+</script>

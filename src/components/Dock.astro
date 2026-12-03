@@ -1,0 +1,27 @@
+---
+import Icon from './Icon.astro';
+import { business } from '../data/business';
+---
+<nav class="dock" aria-label="Quick actions">
+  <a class="btn btn--call" href={business.links.tel}><Icon name="phone" />Call</a>
+  <a class="btn btn--wa" href={business.links.whatsapp}><Icon name="whatsapp" />WhatsApp</a>
+  <a class="btn btn--maps" href={business.links.directions}><Icon name="pin" />Directions</a>
+</nav>
+
+<style>
+  .dock { display: none; }
+  @media (max-width: 760px) {
+    .dock {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+      position: fixed; left: 10px; right: 10px; bottom: max(10px, env(safe-area-inset-bottom));
+      z-index: var(--z-dock);
+      padding: 8px; border-radius: 24px;
+      background: color-mix(in srgb, var(--bg) 88%, transparent);
+      -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+      box-shadow: var(--shadow-lift), inset 0 0 0 1px var(--line);
+    }
+    .dock .btn { flex-direction: column; gap: 4px; min-height: 58px; padding: 8px 4px; border-radius: 16px; font-size: var(--step--1); }
+    .dock .btn:hover { box-shadow: none; }
+    :global(body) { padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
+  }
+</style>

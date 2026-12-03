@@ -1,0 +1,370 @@
+---
+/**
+ * Doorstep pickup and drop (owner: A5). The owner's favourite section.
+ * A map-style route Your home -> Ashu Motors, Gupteshwar Road -> Back home. The red route
+ * draws in (DrawSVG) and a top-down car follows it (MotionPath) as you scroll through a
+ * CSS-sticky track; a short foam-and-rinse moment happens in the wash bay, and the four
+ * pickup steps light up in turn. No pin:true; reduced motion / no JS = static end state.
+ * Two drawings of the same route: wide (horizontal) above 760px, tall (vertical) on phones.
+ * Behaviour: Pickup.client.ts (bundled with the other below-the-fold sections, see sections.client.ts).
+ */
+import Icon from './Icon.astro';
+import ShinyText from './reactbits/ShinyText';
+import { business, pickupSteps } from '../data/business';
+
+/**
+ * Route geometry, in SVG user units. Legs: home -> bay (a), bay -> home (b).
+ * The bay is drawn in local units around its centre with the road along +x
+ * (the tall drawing rotates it 90deg), so the same parts serve both drawings.
+ */
+const wide = {
+  kind: 'wide', w: 1200, h: 270, roadY: 168,
+  legA: 'M140 168 C250 168 300 118 410 118 S560 168 652 168 L752 168',
+  legB: 'M752 168 L852 168 C905 168 915 214 960 214 C1005 214 1010 168 1060 168',
+  road: 'M0 168 L140 168 C250 168 300 118 410 118 S560 168 652 168 L852 168 C905 168 915 214 960 214 C1005 214 1010 168 1060 168 L1200 168',
+  home: { x: 140, y: 74 }, back: { x: 1060, y: 74 }, bay: { x: 752, y: 168 },
+  end: 'translate(1060 168)', car: 1.3, badge: 26,
+  bayL: 104, bayW: 44, beams: [-42, 42], rotate: 0,
+};
+const tall = {
+  kind: 'tall', w: 160, h: 380, roadY: 0,
+  legA: 'M34 86 C34 122 66 130 66 158 S34 196 34 232',
+  legB: 'M34 232 L34 310',
+  road: 'M34 0 L34 86 C34 122 66 130 66 158 S34 196 34 232 L34 380',
+  home: { x: 34, y: 28 }, back: { x: 34, y: 356 }, bay: { x: 34, y: 232 },
+  end: 'translate(34 310) rotate(90)', car: 0.78, badge: 20,
+  bayL: 44, bayW: 25, beams: [-20, 20], rotate: 90,
+};
+const routes = [wide, tall];
+
+/** Foam bubbles around the car in the bay (offsets from the bay centre, car facing +x, before scaling). */
+const foam = [
+  [-26, -9, 9], [-12, -13, 10], [4, -12, 9], [19, -10, 8], [30, -2, 7],
+  [-30, 4, 8], [-16, 8, 10], [0, 9, 11], [16, 10, 9], [27, 9, 7],
+  [-6, -2, 9], [10, 0, 8], [-40, -8, 5], [40, 8, 5], [-38, 12, 4], [38, -12, 4],
+].sort((a, b) => b[0] - a[0]); // front to back, so the rinse pops them in order
+const sparkles = [[-22, -24, 1], [28, -20, 0.7], [6, 24, 0.85]];
+const star = 'M0 -9 Q1.2 -1.2 9 0 Q1.2 1.2 0 9 Q-1.2 1.2 -9 0 Q-1.2 -1.2 0 -9 Z';
+
+/** Step 1 mentions the phone number: make that part a real tel link. */
+const [first, ...rest] = pickupSteps;
+const phoneAt = first.text.indexOf(business.phoneDisplay);
+---
+<section class="section pickup" id="pickup" aria-labelledby="pickup-title" data-pickup>
+  <div class="pickup-track" data-pickup-track>
+    <div class="pickup-stage" data-pickup-stage>
+      <div class="wrap pickup-inner">
+        <div class="pickup-head">
+          <p class="pill pickup-pill"><span class="pulse-dot pulse-dot--red" aria-hidden="true"></span>Now in Jabalpur</p>
+          <h2 id="pickup-title" class="display chrome">Doorstep pickup and drop</h2>
+          <p class="pickup-lead">Our driver collects your car from home, brings it to our wash bay on Gupteshwar Road and drops it back clean.</p>
+        </div>
+
+        <div class="pickup-body">
+          {routes.map((r) => (
+            <div
+              class={`route route--${r.kind}`}
+              data-route={r.kind}
+              role="img"
+              aria-label="Route: from your home to Ashu Motors on Gupteshwar Road, and back home"
+              style={`--vw:${r.w};--vh:${r.h}`}
+            >
+              <svg viewBox={`0 0 ${r.w} ${r.h}`} aria-hidden="true" focusable="false">
+                <defs>
+                  <linearGradient id={`pk-beam-${r.kind}`} x1="0" x2="1" y1="0" y2="0">
+                    <stop offset="0" class="beam-a" />
+                    <stop offset="1" class="beam-b" />
+                  </linearGradient>
+                </defs>
+                <g transform={`translate(${r.bay.x} ${r.bay.y}) rotate(${r.rotate})`}>
+                  <rect class="bay-floor" x={-r.bayL} y={-r.bayW - 6} width={2 * r.bayL} height={2 * r.bayW + 12} rx="6" />
+                </g>
+                <path class="road" d={r.road} />
+                <path class="lane" d={r.road} />
+                <path class="trail" data-trail="a" d={r.legA} />
+                <path class="trail" data-trail="b" d={r.legB} />
+                <path class="leg" data-leg="a" d={r.legA} />
+                <path class="leg" data-leg="b" d={r.legB} />
+
+                {[r.home, r.back].map((p, i) => (
+                  <g class="home" transform={`translate(${p.x} ${p.y})`}>
+                    {r.kind === 'wide' && <line class="drive" x1="0" y1={r.badge} x2="0" y2={r.roadY - 17 - p.y} />}
+                    {i === 0 && <circle class="ring" data-ring r={r.badge - 4} />}
+                    <circle class="home-badge" r={r.badge} />
+                    <path class="home-glyph" transform={`scale(${r.badge / 26}) translate(-12 -13)`} d="M3 11.5 12 4l9 7.5M5.5 9.6V21h13V9.6M10 21v-6h4v6" />
+                  </g>
+                ))}
+
+                <g data-car transform={r.end}>
+                  <g transform={`scale(${r.car})`}>
+                    <rect class="car-box" x="-62" y="-26" width="124" height="52" />
+                    <path class="car-beam" fill={`url(#pk-beam-${r.kind})`} d="M30 -11 L60 -24 L60 24 L30 11 Z" />
+                    <rect class="car-shadow" x="-31" y="-14" width="64" height="31" rx="9" />
+                    <rect class="car-wheel" x="13" y="-17" width="10" height="5" rx="2" />
+                    <rect class="car-wheel" x="13" y="12" width="10" height="5" rx="2" />
+                    <rect class="car-wheel" x="-24" y="-17" width="10" height="5" rx="2" />
+                    <rect class="car-wheel" x="-24" y="12" width="10" height="5" rx="2" />
+                    <path class="car-body" d="M-25 -15 H18 C27 -15 32 -11 32 -5 V5 C32 11 27 15 18 15 H-25 C-29 15 -31 12 -31 8 V-8 C-31 -12 -29 -15 -25 -15 Z" />
+                    <rect class="car-mirror" x="7" y="-18" width="5" height="4" rx="1.5" />
+                    <rect class="car-mirror" x="7" y="14" width="5" height="4" rx="1.5" />
+                    <path class="car-glass" d="M6 -11.5 C10 -11.5 14 -11 17 -10 C19 -4 19 4 17 10 C14 11 10 11.5 6 11.5 C7.5 4 7.5 -4 6 -11.5 Z" />
+                    <path class="car-glass" d="M-21 -10.5 C-19 -11 -17 -11.2 -15 -11.2 C-16 -4 -16 4 -15 11.2 C-17 11.2 -19 11 -21 10.5 C-22 4 -22 -4 -21 -10.5 Z" />
+                    <rect class="car-roof" x="-14" y="-10.5" width="19" height="21" rx="4" />
+                    <path class="car-line" d="M-27 -12.5 H20 M-27 12.5 H20" />
+                    <rect class="car-head" x="28.5" y="-12" width="3" height="6" rx="1.5" />
+                    <rect class="car-head" x="28.5" y="6" width="3" height="6" rx="1.5" />
+                    <rect class="car-tail" x="-31.5" y="-12" width="2.5" height="6" rx="1.2" />
+                    <rect class="car-tail" x="-31.5" y="6" width="2.5" height="6" rx="1.2" />
+                    <g class="car-dirt" data-dirt>
+                      <ellipse cx="-23" cy="-11" rx="5" ry="2.6" /><ellipse cx="-19" cy="11.5" rx="4" ry="2.2" />
+                      <ellipse cx="19" cy="-11.5" rx="3.6" ry="2" /><ellipse cx="22" cy="10.5" rx="4.4" ry="2.4" />
+                      <circle cx="-4" cy="-3" r="1.8" /><circle cx="2" cy="5" r="1.4" /><circle cx="-27" cy="0" r="1.6" />
+                    </g>
+                  </g>
+                </g>
+
+                <g class="bay" transform={`translate(${r.bay.x} ${r.bay.y}) rotate(${r.rotate})`}>
+                  <g class="foam" data-foam transform={`scale(${r.car})`}>
+                    {foam.map(([x, y, rad]) => <circle cx={x} cy={y} r={rad} />)}
+                  </g>
+                  <g class="rinse" data-rinse data-len={r.bayL - 10} data-scale={r.car}>
+                    <rect x="-6" y={-r.bayW} width="12" height={2 * r.bayW} rx="6" />
+                    <path d={`M0 ${-r.bayW + 4} V${r.bayW - 4}`} />
+                  </g>
+                  <rect class="bay-wall" x={-r.bayL} y={-r.bayW - 6} width={2 * r.bayL} height="6" rx="3" />
+                  <rect class="bay-wall" x={-r.bayL} y={r.bayW} width={2 * r.bayL} height="6" rx="3" />
+                  <rect class="bay-stripe" x={-r.bayL} y={-r.bayW - 6} width={2 * r.bayL} height="2.5" rx="1.25" />
+                  {r.beams.map((x) => (
+                    <g class="beam">
+                      <rect x={x - 3} y={-r.bayW - 6} width="6" height={2 * r.bayW + 12} rx="3" />
+                      {[-0.6, -0.2, 0.2, 0.6].map((f) => <circle cx={x} cy={f * r.bayW} r="1.6" />)}
+                    </g>
+                  ))}
+                  <g class="sparkles" data-sparkles transform={`scale(${r.car})`}>
+                    {sparkles.map(([x, y, s]) => <path transform={`translate(${x} ${y}) scale(${s})`} d={star} />)}
+                  </g>
+                </g>
+              </svg>
+
+              <span class="lm lm--home" style={`--x:${r.home.x};--y:${r.home.y}`}>Your home</span>
+              <span class="lm lm--bay" style={`--x:${r.bay.x};--y:${r.bay.y}`}>
+                <span class="lm-name">Ashu Motors</span>
+                <span class="lm-road">Gupteshwar Road</span>
+              </span>
+              <span class="lm lm--back" style={`--x:${r.back.x};--y:${r.back.y}`}>Back home</span>
+            </div>
+          ))}
+
+          <ol class="steps" role="list" data-steps>
+            <li data-step="0">
+              <span class="step-num display" aria-hidden="true">1</span>
+              <span class="step-copy">
+                <strong class="step-title">{first.title}</strong>
+                <span class="step-text">
+                  {phoneAt >= 0 ? (
+                    <>{first.text.slice(0, phoneAt)}<a href={business.links.tel}>{business.phoneDisplay}</a>{first.text.slice(phoneAt + business.phoneDisplay.length)}</>
+                  ) : first.text}
+                </span>
+              </span>
+            </li>
+            {rest.map((s, i) => (
+              <li data-step={i + 1}>
+                <span class="step-num display" aria-hidden="true">{i + 2}</span>
+                <span class="step-copy">
+                  <strong class="step-title">{s.title}</strong>
+                  <span class="step-text">{s.text}</span>
+                </span>
+              </li>
+            ))}
+          </ol>
+        </div>
+
+        <a class="btn btn--call btn--lg btn--block pickup-call" href={business.links.tel}>
+          <Icon name="phone" />
+          <ShinyText
+            client:visible
+            text="Call for pickup"
+            color="rgb(255 255 255 / 0.88)"
+            shineColor="rgb(255 255 255)"
+            glow={0.45}
+            speed={2.4}
+            delay={3.2}
+            trigger="view"
+            shineWidth={34}
+          />
+          <span class="pickup-call-num">{business.phoneDisplay}</span>
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .pickup { padding-block: 0; position: relative; }
+  .pickup-track { position: relative; }
+  .pickup-stage {
+    position: relative;
+    display: grid; align-content: center;
+    padding-block: var(--section-y);
+  }
+  .pickup-inner { display: grid; gap: clamp(20px, 3.2vh, 36px); }
+
+  /* ---- head ---- */
+  .pickup-head { display: grid; gap: var(--sp-3); justify-items: start; }
+  .pickup-pill .pulse-dot { color: var(--red-600); }
+  :global(.js) .pickup-pill .pulse-dot { animation-name: pickup-ping; animation-play-state: paused; }
+  [data-seen] .pickup-pill .pulse-dot { animation-play-state: running; }
+  @keyframes pickup-ping {
+    0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--red-600) 60%, transparent); }
+    70%, 100% { box-shadow: 0 0 0 9px transparent; }
+  }
+  .pickup-head h2 { max-width: none; }
+  .pickup-lead { color: var(--muted); max-width: 52ch; }
+
+  /* ---- route (map panel) ---- */
+  .pickup-body { display: grid; gap: clamp(16px, 2.6vh, 28px); }
+  .route {
+    --road: color-mix(in srgb, var(--text) 13%, var(--bg-2));
+    --car: var(--text);
+    --glass: color-mix(in srgb, var(--bg) 78%, var(--muted));
+    position: relative;
+    border-radius: var(--r-panel);
+    background:
+      repeating-linear-gradient(0deg, transparent 0 55px, color-mix(in srgb, var(--line) 42%, transparent) 55px 56px),
+      repeating-linear-gradient(90deg, transparent 0 55px, color-mix(in srgb, var(--line) 42%, transparent) 55px 56px),
+      var(--bg-2);
+    box-shadow: inset 0 0 0 1px var(--line);
+    overflow: hidden;
+  }
+  .route--wide { aspect-ratio: 1200 / 270; container-type: inline-size; }
+  .route--wide svg { width: 100%; height: 100%; }
+  .route--tall { display: none; }
+  .route svg { overflow: visible; }
+
+  .road { fill: none; stroke: var(--road); stroke-width: 34; stroke-linecap: round; stroke-linejoin: round; }
+  .lane { fill: none; stroke: color-mix(in srgb, var(--text) 38%, transparent); stroke-width: 2; stroke-dasharray: 12 14; }
+  .trail { fill: none; stroke: var(--accent-text); stroke-width: 6; stroke-linecap: round; stroke-linejoin: round; }
+  .leg { fill: none; stroke: none; }
+  .bay-floor { fill: color-mix(in srgb, var(--text) 9%, var(--bg-2)); }
+  .bay-wall { fill: var(--muted); }
+  .bay-stripe { fill: var(--red-600); }
+  .beam rect { fill: color-mix(in srgb, var(--muted) 85%, var(--bg-2)); }
+  .beam circle { fill: color-mix(in srgb, var(--maps-600) 45%, var(--white)); }
+  .drive { stroke: var(--road); stroke-width: 8; stroke-linecap: round; }
+  .home-badge { fill: var(--surface); stroke: var(--line); stroke-width: 2; }
+  .home-glyph { fill: none; stroke: var(--text); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .ring { fill: none; stroke: var(--accent-text); stroke-width: 2; opacity: 0; }
+
+  .car-box { fill: none; stroke: none; }
+  .car-shadow { fill: rgb(0 0 0 / 0.28); transform: translate(1px, 3px); }
+  .car-body { fill: var(--car); stroke: var(--bg-2); stroke-width: 1.5; }
+  .car-roof { fill: var(--car); }
+  .car-glass { fill: var(--glass); }
+  .car-mirror { fill: var(--car); }
+  .car-wheel { fill: var(--ink-900); }
+  .car-line { fill: none; stroke: color-mix(in srgb, var(--bg-2) 22%, transparent); stroke-width: 0.8; }
+  .car-head { fill: var(--amber-400); }
+  .car-tail { fill: var(--red-600); }
+  .car-dirt { fill: color-mix(in srgb, var(--amber-400) 35%, var(--ink-600)); opacity: 0; }
+  .car-beam { opacity: 0; }
+  .beam-a { stop-color: var(--amber-400); stop-opacity: 0.45; }
+  .beam-b { stop-color: var(--amber-400); stop-opacity: 0; }
+  :global([data-theme='dark']) .car-beam { opacity: 1; }
+
+  .foam circle { fill: var(--white); stroke: color-mix(in srgb, var(--ink-900) 16%, transparent); stroke-width: 1; opacity: 0; }
+  .rinse { opacity: 0; }
+  .rinse rect { fill: color-mix(in srgb, var(--maps-600) 40%, var(--white)); opacity: 0.55; }
+  .rinse path { fill: none; stroke: var(--white); stroke-width: 2; stroke-linecap: round; stroke-dasharray: 1 5; }
+  .sparkles path { fill: var(--amber-400); opacity: 0; }
+
+  /* Map labels: real text, positioned over the drawing in viewBox units. */
+  .lm {
+    position: absolute;
+    left: calc(var(--x) / var(--vw) * 100%);
+    top: calc(var(--y) / var(--vh) * 100%);
+    font: 650 var(--step--1)/1.2 var(--ff-body);
+    color: var(--text);
+    white-space: nowrap;
+    pointer-events: none;
+    text-shadow: 0 0 3px var(--bg-2), 0 0 3px var(--bg-2), 0 0 6px var(--bg-2);
+  }
+  /* Offsets in cqw scale with the drawing (1cqw = 12 SVG units). */
+  .route--wide .lm--home { transform: translate(3.3cqw, -50%); }
+  .route--wide .lm--back { transform: translate(calc(-100% - 3.3cqw), -50%); }
+  .route--wide .lm--bay { display: grid; justify-items: center; transform: translate(-50%, calc(-100% - 5.2cqw)); }
+  .lm-name { font: italic 800 var(--step-1)/1.05 var(--ff-display); font-stretch: 112%; }
+  @container (max-width: 820px) { .route--wide .lm-name { font-size: 1.125rem; } }
+  .lm-road { color: var(--muted); font-weight: 550; }
+
+  /* ---- steps ---- */
+  .steps { list-style: none; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--sp-5); }
+  .steps li {
+    display: grid; grid-template-columns: auto 1fr; gap: 4px 14px; align-items: start;
+    padding-top: var(--sp-4);
+    border-top: 3px solid var(--line);
+    transition: border-color var(--dur-2) ease;
+  }
+  .step-num { font-size: var(--step-3); line-height: 0.9; color: var(--muted); min-width: 0.9em; transition: color var(--dur-2) ease; }
+  .step-copy { display: grid; gap: 2px; }
+  .step-title { font-weight: 700; font-stretch: 105%; transition: color var(--dur-2) ease; }
+  .step-text { color: var(--muted); font-size: var(--step--1); line-height: 1.4; }
+  .step-text a { color: var(--text); font-weight: 650; text-underline-offset: 3px; }
+
+  /* Live scrub: the active step lights up, done steps settle, the rest wait. */
+  /* Colour only, never opacity, so every state keeps AA contrast. */
+  [data-live] .steps li[data-state='todo'] .step-title { color: var(--muted); }
+  [data-live] .steps li[data-state='done'] { border-top-color: color-mix(in srgb, var(--text) 45%, transparent); }
+  [data-live] .steps li[data-state='active'] { border-top-color: var(--red-600); }
+  [data-live] .steps li[data-state='active'] .step-num { color: var(--accent-text); }
+  [data-live] .steps li[data-state='active'] .step-text { color: var(--text); }
+
+  @media (max-width: 1000px) {
+    .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: var(--sp-4); }
+  }
+
+  /* ---- call button ---- */
+  .pickup-call { font-size: 1.125rem; font-stretch: 112%; gap: 14px; min-height: 60px; }
+  .pickup-call-num {
+    font-weight: 500; font-variant-numeric: tabular-nums;
+    padding-left: 14px; border-left: 1px solid rgb(255 255 255 / 0.4);
+  }
+
+  /* ---- scroll scrub: a tall track with a sticky stage (never pin:true) ---- */
+  @media (prefers-reduced-motion: no-preference) {
+    :global(.js) .pickup-track { height: 220svh; }
+    :global(.js) .pickup-stage {
+      position: sticky; top: var(--header-h);
+      min-height: calc(100svh - var(--header-h));
+      padding-block: clamp(16px, 3vh, 36px);
+    }
+  }
+
+
+  /* ---- phones: the road turns vertical, steps sit beside it ---- */
+  @media (max-width: 760px) {
+    .pickup-lead { display: none; }
+    .pickup-body { grid-template-columns: 160px minmax(0, 1fr); gap: 0 12px; align-items: stretch; }
+    .route--wide { display: none; }
+    .route--tall {
+      display: block; width: 160px; height: 380px;
+      background: none; box-shadow: none; overflow: visible;
+    }
+    .route--tall svg { width: 160px; height: 380px; }
+    .route--tall .road { stroke-width: 24; }
+    .route--tall .lm { transform: translate(34px, -50%); white-space: normal; width: 92px; font-stretch: 90%; }
+    .route--tall .lm--bay { transform: translate(38px, -50%); display: grid; gap: 2px; }
+    .route--tall .lm-name { font-size: 1rem; font-stretch: 100%; }
+    .route--tall .lm-road { line-height: 1.2; }
+    .steps { grid-template-columns: 1fr; grid-template-rows: repeat(4, 1fr); gap: 0; height: 380px; }
+    .steps li { align-content: center; align-items: center; border-top: 0; border-left: 3px solid var(--line); padding: 0 0 0 12px; }
+    .step-num { font-size: var(--step-2); }
+    [data-live] .steps li[data-state='done'] { border-left-color: color-mix(in srgb, var(--text) 45%, transparent); }
+    [data-live] .steps li[data-state='active'] { border-left-color: var(--red-600); }
+    .pickup-call { font-size: 1.0625rem; gap: 10px; }
+    .pickup-call-num { display: none; }
+  }
+  @media (max-width: 760px) and (prefers-reduced-motion: no-preference) {
+    :global(.js) .pickup-track { height: 170svh; }
+    :global(.js) .pickup-stage { padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
+  }
+</style>
